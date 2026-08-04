@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900&display=swap');
+
+:root {
+  --bg-color: #0f1015;
+  --panel-bg: #181a20;
+  --accent-red: #e60000;
+  --accent-gold: #ffd700;
+  --accent-silver: #c0c0c0;
+  --accent-bronze: #cd7f32;
+  --text-main: #f5f5f5;
+  --text-muted: #999;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.app-container {
+  max-width: 95%;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.error-banner {
+  background-color: #ff4444;
+  color: white;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.card {
+  background-color: var(--panel-bg);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  overflow: hidden;
+  border: 1px solid #282c37;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--accent-red) 0%, #8b0000 100%);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.badge {
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background-color: #111318;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 1rem;
+  text-align: left;
+  letter-spacing: 1px;
+}
+
+td {
+  padding: 1rem;
+  border-bottom: 1px solid #232733;
+  font-weight: 700;
+  color: #9ca3af; /* Standard table cells styled in grey */
+}
+
+tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+.pos {
+  text-align: center;
+  font-size: 1.2rem;
+  width: 50px;
+}
+
+.p1 { color: var(--accent-gold); }
+.p2 { color: var(--accent-silver); }
+.p3 { color: var(--accent-bronze); }
+
+.points-total {
+  color: var(--accent-red);
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.points-earned { color: var(--accent-red); }
+.text-center { text-align: center; }
+
+.driver-name {
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  color: #e5e7eb; /* Slightly lighter grey for readable driver names */
+}
+
+.vehicle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.sub-header {
+  background-color: #111318;
+  padding: 1rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #ddd;
+  border-bottom: 1px solid #282c37;
+}
+
+.section-title {
+  margin: 1rem 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.race-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+  gap: 1.5rem;
+}
+
+.dnf td {
+  color: #666;
+  font-style: italic;
+}
+
+.fastest-time {
+  color: var(--accent-gold) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.3); /* Adds a soft glow to make the gold pop against grey */
+}
