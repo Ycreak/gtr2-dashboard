@@ -1,5 +1,6 @@
 [
     {
+        "date": "2026-07-10",
         "track": "GAMEDATA\\LOCATIONS\\Magny-Cours\\NTMagny.TRK",
         "standings": [
             {
@@ -33,6 +34,7 @@
         ]
     },
     {
+        "date": "2026-07-10",
         "track": "GAMEDATA\\LOCATIONS\\Magny-Club\\NTMagny.TRK",
         "standings": [
             {
@@ -66,6 +68,7 @@
         ]
     },
     {
+        "date": "2026-07-17",
         "track": "GAMEDATA\\LOCATIONS\\Donnington\\NTMagny.TRK",
         "standings": [
             {
@@ -99,6 +102,7 @@
         ]
     },
     {
+        "date": "2026-07-17",
         "track": "GAMEDATA\\LOCATIONS\\Monza\\NTMagny.TRK",
         "standings": [
             {
@@ -128,6 +132,74 @@
                 "qualtime": "0:55.990",
                 "racetime": "0:06:14.889",
                 "bestlap": "1:13.011"
+            }
+        ]
+    },
+    {
+        "date": "2026-07-24",
+        "track": "GAMEDATA\\LOCATIONS\\Spa\\NTMagny.TRK",
+        "standings": [
+            {
+                "driver": "Uriel",
+                "vehicle": "Abarth 1000TC Gr2",
+                "qualtime": "0:54.890",
+                "racetime": "0:06:08.520",
+                "bestlap": "1:11.201"
+            },
+            {
+                "driver": "Yggdrasil",
+                "vehicle": "Abarth 1000TC Gr2",
+                "qualtime": "0:55.302",
+                "racetime": "0:06:11.210",
+                "bestlap": "1:12.100"
+            },
+            {
+                "driver": "McHorsepower",
+                "vehicle": "Mini Cooper 1275S Gr2",
+                "qualtime": "0:55.110",
+                "racetime": "0:06:10.004",
+                "bestlap": "1:11.950"
+            },
+            {
+                "driver": "Styx",
+                "vehicle": "Mini Cooper 1275S Gr2",
+                "qualtime": "0:55.600",
+                "racetime": "DNF",
+                "bestlap": "1:13.400"
+            }
+        ]
+    },
+    {
+        "date": "2026-07-24",
+        "track": "GAMEDATA\\LOCATIONS\\Hockenheim\\NTMagny.TRK",
+        "standings": [
+            {
+                "driver": "Uriel",
+                "vehicle": "Abarth 1000TC Gr2",
+                "qualtime": "0:55.420",
+                "racetime": "0:06:14.200",
+                "bestlap": "1:12.800"
+            },
+            {
+                "driver": "Yggdrasil",
+                "vehicle": "Abarth 1000TC Gr2",
+                "qualtime": "0:55.100",
+                "racetime": "0:06:10.112",
+                "bestlap": "1:12.010"
+            },
+            {
+                "driver": "McHorsepower",
+                "vehicle": "Mini Cooper 1275S Gr2",
+                "qualtime": "0:54.980",
+                "racetime": "0:06:07.990",
+                "bestlap": "1:11.540"
+            },
+            {
+                "driver": "Styx",
+                "vehicle": "Mini Cooper 1275S Gr2",
+                "qualtime": "0:55.801",
+                "racetime": "0:06:16.300",
+                "bestlap": "1:13.002"
             }
         ]
     }
