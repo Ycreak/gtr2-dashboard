@@ -20,7 +20,7 @@ interface RawSlot {
 }
 
 interface RawRace {
-  date?: string; // Added date field
+  date?: string;
   track: string;
   standings: RawSlot[];
 }
@@ -47,9 +47,22 @@ interface ProcessedResult extends RawSlot {
 }
 
 interface ProcessedRace {
-  date?: string; // Added date to processed race
+  date?: string;
   trackName: string;
   results: ProcessedResult[];
+}
+
+interface TrackLapRecord {
+  driver: string;
+  vehicle: string;
+  bestlap: string;
+  lapMs: number;
+  date?: string;
+}
+
+interface TrackLeaderboard {
+  trackName: string;
+  topLaps: TrackLapRecord[];
 }
 
 // --- Helper Functions ---
@@ -200,12 +213,59 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   </div>
 );
 
+// --- Track Records View Component ---
+
+const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeaderboard[] }) => (
+  <div>
+  <h2 className="section-title">All-Time Track Records (Top 5 Laps)</h2>
+  <div className="race-grid">
+  {trackLeaderboards.map((lb) => (
+    <div key={lb.trackName} className="card">
+    <div className="sub-header">🏁 {lb.trackName}</div>
+    <table>
+    <thead>
+    <tr>
+    <th className="pos">#</th>
+    <th>Driver & Car</th>
+    <th className="text-center">Lap Time</th>
+    <th className="text-center">Date</th>
+    </tr>
+    </thead>
+    <tbody>
+    {lb.topLaps.map((record, idx) => {
+      const pos = idx + 1;
+      const posClass = pos === 1 ? "p1" : pos === 2 ? "p2" : pos === 3 ? "p3" : "";
+      return (
+        <tr key={record.driver}>
+        <td className={`pos ${posClass}`}>{pos}</td>
+        <td>
+        <div className="driver-name">{record.driver}</div>
+        <div className="vehicle">{record.vehicle}</div>
+        </td>
+        <td className="text-center fastest-time" style={{ fontWeight: "bold" }}>
+        {record.bestlap}
+        </td>
+        <td className="text-center" style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+        {record.date || "-"}
+        </td>
+        </tr>
+      );
+    })}
+    </tbody>
+    </table>
+    </div>
+  ))}
+  </div>
+  </div>
+);
+
 // --- Main App Component ---
 
 export default function App() {
   const [races, setRaces] = useState<RawRace[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("All");
+  const [activeTab, setActiveTab] = useState<"championship" | "records">("championship");
 
   useEffect(() => {
     const fetchRaces = async () => {
@@ -225,47 +285,35 @@ export default function App() {
     return () => clearInterval(intervalId);
   }, []);
 
-  // Extract unique dates for the dropdown, sorting newest first
+  // Extract unique dates for the dropdown
   const availableDates = useMemo(() => {
     const dates = Array.from(new Set(races.map((r) => r.date).filter(Boolean) as string[]));
     return dates.sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
   }, [races]);
 
-  // Filter races based on the selected date
+  // Filter races based on selected date
   const filteredRaces = useMemo(() => {
     if (selectedDate === "All") return races;
     return races.filter((r) => r.date === selectedDate);
   }, [races, selectedDate]);
 
-  // Process ONLY the filtered races
+  // Process overall championship & race history
   const { championship, processedRaces, maxWins, maxBestQuals, maxFastestLaps } =
   useMemo(() => {
     const driversMap: Record<string, DriverStats> = {};
     const pRaces: ProcessedRace[] = [];
 
     filteredRaces.forEach((race) => {
-      // Find fastest qualifying time for this race
-      const qualTimesMs = race.standings
-      .map((s) => raceTimeToMs(s.qualtime))
-      .filter((ms) => ms < Infinity);
+      const qualTimesMs = race.standings.map((s) => raceTimeToMs(s.qualtime)).filter((ms) => ms < Infinity);
       const minQualTimeMs = qualTimesMs.length > 0 ? Math.min(...qualTimesMs) : Infinity;
 
-      // Find fastest lap time for this race
-      const bestLapTimesMs = race.standings
-      .map((s) => raceTimeToMs(s.bestlap))
-      .filter((ms) => ms < Infinity);
-      const minBestLapTimeMs =
-      bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
+      const bestLapTimesMs = race.standings.map((s) => raceTimeToMs(s.bestlap)).filter((ms) => ms < Infinity);
+      const minBestLapTimeMs = bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
 
-      // Find fastest total race time for this race
-      const raceTimesMs = race.standings
-      .map((s) => raceTimeToMs(s.racetime))
-      .filter((ms) => ms < Infinity);
+      const raceTimesMs = race.standings.map((s) => raceTimeToMs(s.racetime)).filter((ms) => ms < Infinity);
       const minRaceTimeMs = raceTimesMs.length > 0 ? Math.min(...raceTimesMs) : Infinity;
 
-      const standings = [...race.standings].sort(
-        (a, b) => raceTimeToMs(a.racetime) - raceTimeToMs(b.racetime)
-      );
+      const standings = [...race.standings].sort((a, b) => raceTimeToMs(a.racetime) - raceTimeToMs(b.racetime));
 
       let position = 1;
       const raceResults: ProcessedResult[] = [];
@@ -279,12 +327,10 @@ export default function App() {
         const isFastestQual = slotQualMs === minQualTimeMs && minQualTimeMs !== Infinity;
 
         const slotBestLapMs = raceTimeToMs(slot.bestlap);
-        const isFastestLap =
-        slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
+        const isFastestLap = slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
 
         const slotRaceMs = raceTimeToMs(slot.racetime);
-        const isFastestRaceTime =
-        slotRaceMs === minRaceTimeMs && minRaceTimeMs !== Infinity;
+        const isFastestRaceTime = slotRaceMs === minRaceTimeMs && minRaceTimeMs !== Infinity;
 
         if (!driversMap[driverName]) {
           driversMap[driverName] = {
@@ -305,7 +351,6 @@ export default function App() {
         if (isFastestLap) driversMap[driverName].fastestLaps += 1;
 
         let ptsEarned = 0;
-
         if (!isDNF) {
           if (position <= POINTS_SYSTEM.length) ptsEarned += POINTS_SYSTEM[position - 1];
           if (position === 1) driversMap[driverName].wins += 1;
@@ -342,67 +387,143 @@ export default function App() {
       (a, b) => b.points - a.points || b.wins - a.wins
     );
 
-    const topWins = Math.max(0, ...champList.map((d) => d.wins));
-    const topQuals = Math.max(0, ...champList.map((d) => d.bestQuals));
-    const topFastestLaps = Math.max(0, ...champList.map((d) => d.fastestLaps));
-
     return {
       championship: champList,
       processedRaces: pRaces,
-      maxWins: topWins,
-      maxBestQuals: topQuals,
-      maxFastestLaps: topFastestLaps,
+      maxWins: Math.max(0, ...champList.map((d) => d.wins)),
+          maxBestQuals: Math.max(0, ...champList.map((d) => d.bestQuals)),
+          maxFastestLaps: Math.max(0, ...champList.map((d) => d.fastestLaps)),
     };
   }, [filteredRaces]);
+
+  // Calculate All-Time Track Leaderboards (Top 5 Fastest Laps per Driver per Track)
+  const trackLeaderboards = useMemo(() => {
+    const trackMap: Record<string, Record<string, TrackLapRecord>> = {};
+
+    races.forEach((race) => {
+      const trackName = extractTrackName(race.track);
+      if (!trackMap[trackName]) trackMap[trackName] = {};
+
+      race.standings.forEach((slot) => {
+        if (!slot.driver || !slot.bestlap) return;
+        const lapMs = raceTimeToMs(slot.bestlap);
+        if (lapMs === Infinity) return;
+
+        const currentRecord = trackMap[trackName][slot.driver];
+        if (!currentRecord || lapMs < currentRecord.lapMs) {
+          trackMap[trackName][slot.driver] = {
+            driver: slot.driver,
+            vehicle: slot.vehicle || "Unknown",
+            bestlap: slot.bestlap,
+            lapMs,
+            date: race.date,
+          };
+        }
+      });
+    });
+
+    return Object.entries(trackMap).map(([trackName, driversObj]) => {
+      const topLaps = Object.values(driversObj)
+      .sort((a, b) => a.lapMs - b.lapMs)
+      .slice(0, 5); // Take top 5 fastest lap times
+
+      return { trackName, topLaps };
+    });
+  }, [races]);
 
   return (
     <div className="app-container">
     {error && <div className="error-banner">{error}</div>}
 
-    {/* Date Filter Dropdown */}
-    <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "10px", marginBottom: "-1rem" }}>
-    <label htmlFor="date-filter" style={{ fontWeight: "bold", textTransform: "uppercase", fontSize: "0.85rem", color: "var(--text-muted)" }}>
-    Filter by Date:
-    </label>
-    <select
-    id="date-filter"
-    value={selectedDate}
-    onChange={(e) => setSelectedDate(e.target.value)}
+    {/* Header Navigation & Filters Bar */}
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "10px" }}>
+
+    {/* Navigation Tabs */}
+    <div style={{ display: "flex", gap: "10px" }}>
+    <button
+    onClick={() => setActiveTab("championship")}
     style={{
-      padding: "0.5rem",
-      backgroundColor: "var(--panel-bg)",
-          color: "var(--text-main)",
-          border: "1px solid #282c37",
+      padding: "0.6rem 1.2rem",
+      backgroundColor: activeTab === "championship" ? "var(--accent-color, #3b82f6)" : "var(--panel-bg, #1e222d)",
+          color: "#fff",
+          border: "none",
           borderRadius: "5px",
-          fontFamily: "inherit",
           fontWeight: "bold",
-          cursor: "pointer"
+          cursor: "pointer",
     }}
     >
-    <option value="All">All Dates / Overall</option>
-    {availableDates.map((date) => (
-      <option key={date} value={date}>
-      {date}
-      </option>
-    ))}
-    </select>
+    🏆 Championship & Races
+    </button>
+    <button
+    onClick={() => setActiveTab("records")}
+    style={{
+      padding: "0.6rem 1.2rem",
+      backgroundColor: activeTab === "records" ? "var(--accent-color, #3b82f6)" : "var(--panel-bg, #1e222d)",
+          color: "#fff",
+          border: "none",
+          borderRadius: "5px",
+          fontWeight: "bold",
+          cursor: "pointer",
+    }}
+    >
+    ⏱️ Track Records
+    </button>
     </div>
 
-    <ChampionshipTable
-    championship={championship}
-    raceCount={filteredRaces.length}
-    maxWins={maxWins}
-    maxBestQuals={maxBestQuals}
-    maxFastestLaps={maxFastestLaps}
-    selectedDate={selectedDate}
-    />
-
-    <h2 className="section-title">Race History</h2>
-    <div className="race-grid">
-    {processedRaces.map((race, index) => (
-      <RaceCard key={index} race={race} index={index} />
-    ))}
+    {/* Date Filter Dropdown (Only visible on Championship Tab) */}
+    {activeTab === "championship" && (
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+      <label htmlFor="date-filter" style={{ fontWeight: "bold", textTransform: "uppercase", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+      Filter by Date:
+      </label>
+      <select
+      id="date-filter"
+      value={selectedDate}
+      onChange={(e) => setSelectedDate(e.target.value)}
+      style={{
+        padding: "0.5rem",
+        backgroundColor: "var(--panel-bg)",
+                                      color: "var(--text-main)",
+                                      border: "1px solid #282c37",
+                                      borderRadius: "5px",
+                                      fontFamily: "inherit",
+                                      fontWeight: "bold",
+                                      cursor: "pointer"
+      }}
+      >
+      <option value="All">All Dates / Overall</option>
+      {availableDates.map((date) => (
+        <option key={date} value={date}>
+        {date}
+        </option>
+      ))}
+      </select>
+      </div>
+    )}
     </div>
+
+    {/* Main Tab Content */}
+    {activeTab === "championship" ? (
+      <>
+      <ChampionshipTable
+      championship={championship}
+      raceCount={filteredRaces.length}
+      maxWins={maxWins}
+      maxBestQuals={maxBestQuals}
+      maxFastestLaps={maxFastestLaps}
+      selectedDate={selectedDate}
+      />
+
+      <h2 className="section-title">Race History</h2>
+      <div className="race-grid">
+      {processedRaces.map((race, index) => (
+        <RaceCard key={index} race={race} index={index} />
+      ))}
+      </div>
+      </>
+    ) : (
+      <TrackRecordsView trackLeaderboards={trackLeaderboards} />
+    )}
     </div>
   );
 }
