@@ -87,6 +87,50 @@ const extractTrackName = (fullPath: string): string => {
   return parts.length >= 2 ? parts[parts.length - 2] : fullPath;
 };
 
+// --- TSV Parsing ---
+
+const parseTsv = (text: string): RawRace[] => {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+  if (lines.length < 2) return [];
+
+  const header = lines[0].split("\t").map((cell) => cell.trim());
+
+  // Vite's dev server answers a missing file with the SPA fallback (index.html,
+  // status 200), so a successful response alone does not prove we got data.
+  if (!header.includes("race_id") || !header.includes("driver")) {
+    throw new Error("Unexpected response: not a race results TSV");
+  }
+
+  const races: RawRace[] = [];
+  let currentRace: RawRace | null = null;
+  let currentRaceId: string | null = null;
+
+  for (const line of lines.slice(1)) {
+    const cells = line.split("\t");
+    const row: Record<string, string> = {};
+    header.forEach((key, i) => {
+      row[key] = (cells[i] ?? "").trim();
+    });
+
+    // A new race_id means a new race block; date alone is not unique.
+    if (row.race_id !== currentRaceId) {
+      currentRaceId = row.race_id;
+      currentRace = { date: row.date, track: row.track, standings: [] };
+      races.push(currentRace);
+    }
+
+    currentRace?.standings.push({
+      driver: row.driver || null,
+      vehicle: row.vehicle || null,
+      qualtime: row.qualtime || null,
+      racetime: row.racetime || null,
+      bestlap: row.bestlap || null,
+    });
+  }
+
+  return races;
+};
+
 // --- Components ---
 
 interface ChampionshipTableProps {
@@ -270,13 +314,13 @@ export default function App() {
   useEffect(() => {
     const fetchRaces = async () => {
       try {
-        const response = await fetch(`/race_results.json?t=${Date.now()}`);
+        const response = await fetch(`/race_results.tsv?t=${Date.now()}`);
         if (!response.ok) throw new Error("File not found");
-        const data: RawRace[] = await response.json();
+        const data = parseTsv(await response.text());
         setRaces(data);
         setError(null);
-      } catch (err) {
-        setError("Error loading race_results.json. Ensure it is placed in the public/ folder.");
+      } catch {
+        setError("Error loading race_results.tsv. Ensure it is placed in the public/ folder.");
       }
     };
 
