@@ -15,7 +15,7 @@ interface RawSlot {
   driver: string | null;
   vehicle: string | null;
   qualtime: string | null;
-  racetime: string | null;
+  position: number | null;
   bestlap: string | null;
 }
 
@@ -35,15 +35,17 @@ interface DriverStats {
   fastestLaps: number;
 }
 
-interface ProcessedResult extends RawSlot {
+interface ProcessedResult {
+  driver: string | null;
+  vehicle: string | null;
+  qualtime: string | null;
+  bestlap: string | null;
   driverName: string;
-  vehicle: string;
   isDNF: boolean;
   position: number | string;
   ptsEarned: number;
   isFastestQual: boolean;
   isFastestLap: boolean;
-  isFastestRaceTime: boolean;
 }
 
 interface ProcessedRace {
@@ -81,10 +83,53 @@ const raceTimeToMs = (timeStr: string | null): number => {
   return Infinity;
 };
 
-const extractTrackName = (fullPath: string): string => {
-  if (!fullPath) return "Unknown Track";
-  const parts = fullPath.split("\\");
-  return parts.length >= 2 ? parts[parts.length - 2] : fullPath;
+// --- TSV Parsing ---
+
+const toPosition = (raw: string): number | null => {
+  const value = Number(raw);
+  return raw !== "" && Number.isInteger(value) && value > 0 ? value : null;
+};
+
+const parseTsv = (text: string): RawRace[] => {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
+  if (lines.length < 2) return [];
+
+  const header = lines[0].split("\t").map((cell) => cell.trim());
+
+  // Vite's dev server answers a missing file with the SPA fallback (index.html,
+  // status 200), so a successful response alone does not prove we got data.
+  if (!header.includes("race_id") || !header.includes("driver")) {
+    throw new Error("Unexpected response: not a race results TSV");
+  }
+
+  const races: RawRace[] = [];
+  let currentRace: RawRace | null = null;
+  let currentRaceId: string | null = null;
+
+  for (const line of lines.slice(1)) {
+    const cells = line.split("\t");
+    const row: Record<string, string> = {};
+    header.forEach((key, i) => {
+      row[key] = (cells[i] ?? "").trim();
+    });
+
+    // A new race_id means a new race block; date alone is not unique.
+    if (row.race_id !== currentRaceId) {
+      currentRaceId = row.race_id;
+      currentRace = { date: row.date, track: row.track, standings: [] };
+      races.push(currentRace);
+    }
+
+    currentRace?.standings.push({
+      driver: row.driver || null,
+      vehicle: row.vehicle || null,
+      qualtime: row.qualtime || null,
+      position: toPosition(row.position),
+      bestlap: row.bestlap || null,
+    });
+  }
+
+  return races;
 };
 
 // --- Components ---
@@ -182,7 +227,6 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   <th>Driver</th>
   <th>Qual Time</th>
   <th>Fastest Lap</th>
-  <th>Race Time</th>
   <th className="text-center">PTS</th>
   </tr>
   </thead>
@@ -199,9 +243,6 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     </td>
     <td className={slot.isFastestLap ? "fastest-time" : ""}>
     {slot.bestlap || "-"}
-    </td>
-    <td className={slot.isFastestRaceTime ? "fastest-time" : ""}>
-    {slot.racetime || "DNF"}
     </td>
     <td className="text-center points-earned">
     {slot.ptsEarned > 0 ? `+${slot.ptsEarned}` : "0"}
@@ -270,13 +311,13 @@ export default function App() {
   useEffect(() => {
     const fetchRaces = async () => {
       try {
-        const response = await fetch(`/race_results.json?t=${Date.now()}`);
+        const response = await fetch(`/race_results.tsv?t=${Date.now()}`);
         if (!response.ok) throw new Error("File not found");
-        const data: RawRace[] = await response.json();
+        const data = parseTsv(await response.text());
         setRaces(data);
         setError(null);
-      } catch (err) {
-        setError("Error loading race_results.json. Ensure it is placed in the public/ folder.");
+      } catch {
+        setError("Error loading race_results.tsv. Ensure it is placed in the public/ folder.");
       }
     };
 
@@ -310,27 +351,24 @@ export default function App() {
       const bestLapTimesMs = race.standings.map((s) => raceTimeToMs(s.bestlap)).filter((ms) => ms < Infinity);
       const minBestLapTimeMs = bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
 
-      const raceTimesMs = race.standings.map((s) => raceTimeToMs(s.racetime)).filter((ms) => ms < Infinity);
-      const minRaceTimeMs = raceTimesMs.length > 0 ? Math.min(...raceTimesMs) : Infinity;
+      // Finishers in position order, then anyone who did not finish.
+      const standings = [...race.standings].sort(
+        (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
+      );
 
-      const standings = [...race.standings].sort((a, b) => raceTimeToMs(a.racetime) - raceTimeToMs(b.racetime));
-
-      let position = 1;
       const raceResults: ProcessedResult[] = [];
 
       standings.forEach((slot) => {
         const driverName = slot.driver || "Unknown";
         const vehicle = slot.vehicle || "Unknown";
-        const isDNF = !slot.racetime || slot.racetime.toUpperCase() === "DNF";
+        const isDNF = slot.position === null;
+        const position = slot.position;
 
         const slotQualMs = raceTimeToMs(slot.qualtime);
         const isFastestQual = slotQualMs === minQualTimeMs && minQualTimeMs !== Infinity;
 
         const slotBestLapMs = raceTimeToMs(slot.bestlap);
         const isFastestLap = slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
-
-        const slotRaceMs = raceTimeToMs(slot.racetime);
-        const isFastestRaceTime = slotRaceMs === minRaceTimeMs && minRaceTimeMs !== Infinity;
 
         if (!driversMap[driverName]) {
           driversMap[driverName] = {
@@ -351,7 +389,7 @@ export default function App() {
         if (isFastestLap) driversMap[driverName].fastestLaps += 1;
 
         let ptsEarned = 0;
-        if (!isDNF) {
+        if (position !== null) {
           if (position <= POINTS_SYSTEM.length) ptsEarned += POINTS_SYSTEM[position - 1];
           if (position === 1) driversMap[driverName].wins += 1;
         }
@@ -366,19 +404,16 @@ export default function App() {
           driverName,
           vehicle,
           isDNF,
-          position: isDNF ? "-" : position,
+          position: slot.position ?? "-",
           ptsEarned,
           isFastestQual,
           isFastestLap,
-          isFastestRaceTime,
         });
-
-        if (!isDNF) position++;
       });
 
         pRaces.push({
           date: race.date,
-          trackName: extractTrackName(race.track),
+          trackName: race.track || "Unknown Track",
                     results: raceResults,
         });
     });
@@ -401,7 +436,7 @@ export default function App() {
     const trackMap: Record<string, Record<string, TrackLapRecord>> = {};
 
     races.forEach((race) => {
-      const trackName = extractTrackName(race.track);
+      const trackName = race.track || "Unknown Track";
       if (!trackMap[trackName]) trackMap[trackName] = {};
 
       race.standings.forEach((slot) => {
