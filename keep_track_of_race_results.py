@@ -17,6 +17,7 @@ run the script as follows:
 import argparse
 import os
 import re
+import subprocess
 import time
 from datetime import datetime
 
@@ -138,6 +139,37 @@ def append_to_tsv(data, output_path):
     return race_id
 
 
+def push_to_server(local_path, destination, timeout=60):
+    """Copy the TSV to the server with rsync over ssh.
+
+    Returns (ok, message). BatchMode stops ssh from blocking on a password or
+    host-key prompt, which would otherwise hang the watcher indefinitely.
+    """
+    command = [
+        "rsync",
+        "-avz",
+        "-e",
+        "ssh -o BatchMode=yes",
+        local_path,
+        destination,
+    ]
+
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, timeout=timeout
+        )
+    except FileNotFoundError:
+        return False, "rsync is not installed"
+    except subprocess.TimeoutExpired:
+        return False, f"rsync timed out after {timeout}s"
+
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip().replace("\n", " ")
+        return False, detail or f"rsync exited {result.returncode}"
+
+    return True, "sent"
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Watch GTR2 race log and append TSV results."
@@ -148,12 +180,23 @@ def main():
         required=True,
         help="Path to the output TSV file (required)",
     )
+    parser.add_argument(
+        "--push-to",
+        default=None,
+        metavar="HOST:PATH",
+        help=(
+            "After each append, rsync the TSV to this destination, "
+            "e.g. nolden.biz:/var/www/gtr2/race_results.tsv"
+        ),
+    )
     args = parser.parse_args()
 
     output_file = args.output
 
     print(f"Watching for updates on {TARGET_FILE}...")
     print(f"Output target set to: {output_file}")
+    if args.push_to:
+        print(f"Will push to: {args.push_to}")
 
     if not os.path.exists(TARGET_FILE):
         print(
@@ -179,6 +222,17 @@ def main():
                     print(
                         f"Successfully appended race #{race_id} to {output_file}"
                     )
+
+                    if args.push_to:
+                        pushed, message = push_to_server(
+                            output_file, args.push_to
+                        )
+                        if pushed:
+                            print(f"Pushed to {args.push_to}")
+                        else:
+                            print(
+                                f"Push FAILED, local copy is safe: {message}"
+                            )
                 except Exception as e:
                     print(f"Error processing file: {e}")
 

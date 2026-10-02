@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-## Recording race results
+## Recording race results locally
 
 Run the watcher in its own terminal:
 
@@ -35,12 +35,6 @@ It prints which log file it is watching and then waits. Leave it running. After
 each race, GTR2 rewrites its log, the script notices within a couple of seconds
 and appends the new results to the TSV. The dashboard picks them up on its next
 poll.
-
-`-o` is required, and the path matters:
-
-> **Point `-o` at `public/race_results.tsv`.** The React app fetches
-> `/race_results.tsv` from that folder. If you write the output anywhere else the
-> app keeps showing stale data with no error to explain why.
 
 
 ## TSV format
@@ -58,4 +52,19 @@ race_id	date	track	driver	vehicle	qualtime	racetime	bestlap
 without it those races would merge into one oversized standings table.
 
 ## Running it on the server
-Dux has a server running at /var/www/gtr2. Easiest is to mount it using sshfs and write appends directly to its version of race_results.tsv.
+
+Dux runs a web server at `/var/www/gtr2`. Build locally, then sync the built output over:
+
+```bash
+npm run build
+rsync -avz --delete --exclude 'race_results.tsv' dist/ /mnt/dux/var/www/gtr2/
+```
+
+Then run the python script and push the results to Dux.
+
+```bash
+python3 -u keep_track_of_race_results.py -o public/race_results.tsv \
+  --push-to nolden.biz:/var/www/gtr2/race_results.tsv
+```
+
+Nota bene! This will replace the results file every time on the server. The dedicated server holds the main file with all the races! Keep this server the same for the season.
