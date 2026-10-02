@@ -45,6 +45,23 @@ def clean_field(value):
     return re.sub(r"[\t\r\n]+", " ", value).strip()
 
 
+def extract_track_name(scene_path):
+    """Reduce a full scene path to a readable track name.
+
+    GAMEDATA\\LOCATIONS\\Magny-Cours\\NTMagny.TRK  ->  Magny-Cours
+
+    The track is the second-to-last path segment. A value that is already just
+    a name is returned unchanged.
+    """
+    if not scene_path:
+        return None
+
+    parts = [part.strip() for part in re.split(r"[\\/]+", scene_path) if part.strip()]
+    if len(parts) >= 2:
+        return parts[-2]
+    return scene_path.strip()
+
+
 def parse_race_results(file_path):
     with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
         content = f.read()
@@ -55,7 +72,7 @@ def parse_race_results(file_path):
     scene_match = re.search(
         r"\[Race\][\s\S]*?Scene=([^\r\n]+)", content, re.IGNORECASE
     )
-    track_name = scene_match.group(1).strip() if scene_match else None
+    track_name = extract_track_name(scene_match.group(1)) if scene_match else None
 
     # Extract all [SlotXXX] blocks
     slot_blocks = re.findall(

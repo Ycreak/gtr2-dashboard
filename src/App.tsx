@@ -81,12 +81,6 @@ const raceTimeToMs = (timeStr: string | null): number => {
   return Infinity;
 };
 
-const extractTrackName = (fullPath: string): string => {
-  if (!fullPath) return "Unknown Track";
-  const parts = fullPath.split("\\");
-  return parts.length >= 2 ? parts[parts.length - 2] : fullPath;
-};
-
 // --- TSV Parsing ---
 
 const parseTsv = (text: string): RawRace[] => {
@@ -422,7 +416,7 @@ export default function App() {
 
         pRaces.push({
           date: race.date,
-          trackName: extractTrackName(race.track),
+          trackName: race.track || "Unknown Track",
                     results: raceResults,
         });
     });
@@ -445,7 +439,7 @@ export default function App() {
     const trackMap: Record<string, Record<string, TrackLapRecord>> = {};
 
     races.forEach((race) => {
-      const trackName = extractTrackName(race.track);
+      const trackName = race.track || "Unknown Track";
       if (!trackMap[trackName]) trackMap[trackName] = {};
 
       race.standings.forEach((slot) => {
