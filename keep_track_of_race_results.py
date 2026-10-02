@@ -1,17 +1,18 @@
-"""
-This script keeps track of the race results that are automatically logged
-by GTR2 after each race. It retrieves from the raceresults.txt all the
-useful information, such as the track and the fastest lap times per racer.
+r"""Watch GTR2's race log and append the results to a TSV file.
 
-The script is a watcher that checks for changes to said file every so often.
-New results are appended to the given TSV file and can be visualised by
-the dashboard that has been created in React.
+GTR2 rewrites raceresults.txt after every race. This script polls that file,
+pulls out the track and the per-driver times, and appends them to a TSV file that
+the React dashboard reads.
 
-Output is one row per driver. Rows belonging to the same race share a
-`race_id`, because a single date can contain several races.
+The output holds one row per driver. Rows belonging to the same race share a
+race_id, because a single date can contain several races.
 
-run the script as follows:
-    $ python3 keep_track_of_race_results.py -o race_results.tsv
+Usage:
+    $ python3 keep_track_of_race_results.py -o public/race_results.tsv
+
+    To copy the TSV to the server after every race as well:
+    $ python3 keep_track_of_race_results.py -o public/race_results.tsv \
+        --push-to nolden.biz:/var/www/gtr2/race_results.tsv
 """
 
 import argparse
@@ -20,14 +21,15 @@ import re
 import subprocess
 import time
 from datetime import datetime
+from typing import TypedDict
 
 
-TARGET_FILE = os.path.expanduser(
+TARGET_FILE: str = os.path.expanduser(
     "~/Data/Games/GTR2_PARTY/UserData/Log/Results/raceresults.txt"
 )
-CHECK_INTERVAL = 2  # Seconds between file checks
+CHECK_INTERVAL: int = 2  # Seconds between file checks
 
-TSV_HEADER = [
+TSV_HEADER: list[str] = [
     "race_id",
     "date",
     "track",
@@ -39,41 +41,99 @@ TSV_HEADER = [
 ]
 
 
-def clean_field(value):
-    """Flatten a value so it can never break out of its TSV cell."""
+class Slot(TypedDict):
+    """One driver's result within a single race."""
+    driver: str | None
+    vehicle: str | None
+    qualtime: str | None
+    racetime: str | None
+    bestlap: str | None
+
+
+class RaceData(TypedDict):
+    """A parsed race: the track, the date, and every driver's slot."""
+
+    track: str | None
+    date: str
+    standings: list[Slot]
+
+
+def clean_field(value: str | None) -> str:
+    """Flatten a value so it can never break out of its TSV cell.
+
+    Tabs and newlines in a driver or vehicle name would otherwise shift every
+    following value into the wrong column.
+
+    Args:
+        value: The raw field value, or None when the log omitted it.
+
+    Returns:
+        The value with tabs and newlines collapsed to single spaces and outer
+        whitespace stripped. None becomes an empty string.
+    """
     if value is None:
         return ""
     return re.sub(r"[\t\r\n]+", " ", value).strip()
 
 
-def extract_track_name(scene_path):
-    """Reduce a full scene path to a readable track name.
+def extract_track_name(scene_path: str | None) -> str | None:
+    r"""Reduce a full scene path to a readable track name.
 
-    GAMEDATA\\LOCATIONS\\Magny-Cours\\NTMagny.TRK  ->  Magny-Cours
+    GAMEDATA\LOCATIONS\Magny-Cours\NTMagny.TRK becomes Magny-Cours,
+    so the dashboard never has to parse paths itself.
 
-    The track is the second-to-last path segment. A value that is already just
-    a name is returned unchanged.
+    The track is the second-to-last path segment. A value that is already just a
+    name is returned unchanged. Both separators are accepted, so a path using
+    forward slashes or doubled separators is handled too.
+
+    Args:
+        scene_path: The Scene= value from the log.
+
+    Returns:
+        The track name, or None if scene_path is empty or None.
     """
     if not scene_path:
         return None
 
-    parts = [part.strip() for part in re.split(r"[\\/]+", scene_path) if part.strip()]
+    parts = [
+        part.strip()
+        for part in re.split(r"[\\/]+", scene_path)
+        if part.strip()
+    ]
     if len(parts) >= 2:
         return parts[-2]
     return scene_path.strip()
 
 
-def parse_race_results(file_path):
+def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
+    """Parse one race out of a GTR2 results log.
+
+    The track comes from Scene= under the [Race] section, and each driver comes
+    from a [SlotXXX] block. Any field the log omits is None rather than an empty
+    string, which the dashboard renders as a dash.
+
+    Args:
+        file_path: Path to raceresults.txt.
+
+    Returns:
+        A RaceData with the track name, today's date, and one Slot per driver in
+        the order the log lists them.
+
+    Raises:
+        OSError: If the log cannot be read.
+    """
     with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
         content = f.read()
 
-    date: str = datetime.today().strftime('%Y-%m-%d')
+    date: str = datetime.today().strftime("%Y-%m-%d")
 
     # Extract Scene under [Race]
     scene_match = re.search(
         r"\[Race\][\s\S]*?Scene=([^\r\n]+)", content, re.IGNORECASE
     )
-    track_name = extract_track_name(scene_match.group(1)) if scene_match else None
+    track_name = (
+        extract_track_name(scene_match.group(1)) if scene_match else None
+    )
 
     # Extract all [SlotXXX] blocks
     slot_blocks = re.findall(
@@ -81,7 +141,7 @@ def parse_race_results(file_path):
         content,
         re.IGNORECASE,
     )
-    standings = []
+    standings: list[Slot] = []
 
     for block in slot_blocks:
         driver = re.search(r"Driver=([^\r\n]+)", block)
@@ -90,19 +150,36 @@ def parse_race_results(file_path):
         racetime = re.search(r"RaceTime=([^\r\n]+)", block)
         bestlap = re.search(r"BestLap=([^\r\n]+)", block)
 
-        standings.append({
-            "driver": driver.group(1).strip() if driver else None,
-            "vehicle": vehicle.group(1).strip() if vehicle else None,
-            "qualtime": qualtime.group(1).strip() if qualtime else None,
-            "racetime": racetime.group(1).strip() if racetime else None,
-            "bestlap": bestlap.group(1).strip() if bestlap else None,
-        })
+        standings.append(
+            {
+                "driver": driver.group(1).strip() if driver else None,
+                "vehicle": vehicle.group(1).strip() if vehicle else None,
+                "qualtime": qualtime.group(1).strip() if qualtime else None,
+                "racetime": racetime.group(1).strip() if racetime else None,
+                "bestlap": bestlap.group(1).strip() if bestlap else None,
+            }
+        )
 
     return {"track": track_name, "date": date, "standings": standings}
 
 
-def append_to_tsv(data, output_path):
-    """Append one race to the TSV. Returns the assigned race_id."""
+def append_to_tsv(data: RaceData, output_path: str | os.PathLike[str]) -> int:
+    """Append one race to the TSV, creating it with a header if needed.
+
+    The race is assigned the next free race_id, found by scanning the existing
+    rows for the highest one. The file is only ever appended to, so the
+    accumulated history is never rewritten.
+
+    Args:
+        data: The race to write, as returned by parse_race_results.
+        output_path: Path to the TSV file.
+
+    Returns:
+        The race_id assigned to this race, starting at 1.
+
+    Raises:
+        OSError: If the TSV cannot be read or written.
+    """
     is_new_file = not (
         os.path.exists(output_path) and os.path.getsize(output_path) > 0
     )
@@ -113,7 +190,7 @@ def append_to_tsv(data, output_path):
         with open(output_path, "r", encoding="utf-8") as f:
             for index, line in enumerate(f):
                 if index == 0:
-                    continue
+                    continue  # skip the header row
                 first_cell = line.split("\t", 1)[0].strip()
                 if first_cell.isdigit():
                     highest_id = max(highest_id, int(first_cell))
@@ -139,18 +216,33 @@ def append_to_tsv(data, output_path):
     return race_id
 
 
-def push_to_server(local_path, destination, timeout=60):
+def push_to_server(
+    local_path: str | os.PathLike[str],
+    destination: str,
+    timeout: int = 60,
+) -> tuple[bool, str]:
     """Copy the TSV to the server with rsync over ssh.
 
-    Returns (ok, message). BatchMode stops ssh from blocking on a password or
-    host-key prompt, which would otherwise hang the watcher indefinitely.
+    The whole file is sent each time, so a dropped connection cannot leave a
+    half-written race behind. BatchMode=yes stops ssh from blocking on a password
+    or host-key prompt, which would otherwise hang the watcher indefinitely.
+
+    Args:
+        local_path: Path to the local TSV file.
+        destination: An rsync destination, for example
+            nolden.biz:/var/www/gtr2/race_results.tsv
+        timeout: Seconds to wait for rsync before giving up.
+
+    Returns:
+        An ok, message pair. On success the message is "sent"; on failure it
+        explains why. Never raises.
     """
     command = [
         "rsync",
         "-avz",
         "-e",
         "ssh -o BatchMode=yes",
-        local_path,
+        str(local_path),
         destination,
     ]
 
@@ -170,7 +262,16 @@ def push_to_server(local_path, destination, timeout=60):
     return True, "sent"
 
 
-def main():
+def main() -> None:
+    """Watch the GTR2 log and append each new race to the TSV.
+
+    Runs until interrupted. On the first poll a baseline timestamp is recorded
+    and deliberately not processed, so only modifications seen after startup
+    trigger a write.
+
+    A failure to parse or write is logged and the loop continues; a failed push
+    leaves the local copy intact and is retried on the next race.
+    """
     parser = argparse.ArgumentParser(
         description="Watch GTR2 race log and append TSV results."
     )
@@ -191,7 +292,7 @@ def main():
     )
     args = parser.parse_args()
 
-    output_file = args.output
+    output_file: str = args.output
 
     print(f"Watching for updates on {TARGET_FILE}...")
     print(f"Output target set to: {output_file}")
@@ -204,7 +305,7 @@ def main():
             "Waiting for it to appear..."
         )
 
-    last_mtime = None
+    last_mtime: float | None = None
 
     while True:
         if os.path.exists(TARGET_FILE):
