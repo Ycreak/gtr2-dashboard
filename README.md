@@ -42,14 +42,19 @@ poll.
 One row per driver. Rows from the same race share a `race_id`:
 
 ```
-race_id	date	track	driver	vehicle	qualtime	racetime	bestlap
-1	2026-07-10	Magny-Cours	ApexPredator	Alfa Romeo GTA	0:56.110	0:06:20.112	1:12.890
-1	2026-07-10	Magny-Cours	Styx	Mini Cooper 1275S Gr2	0:56.314	0:06:24.692	1:14.076
+race_id	date	track	driver	vehicle	qualtime	position	bestlap
+1	2026-07-10	Magny-Cours	ApexPredator	Alfa Romeo GTA	0:56.110	1	1:12.890
+1	2026-07-10	Magny-Cours	Styx	Mini Cooper 1275S Gr2	0:56.314	2	1:14.076
 ```
 
 `race_id` exists because **one date can hold several races** — a double-header on
 `2026-07-10` is two races sharing that date. The app groups rows by `race_id`, so
 without it those races would merge into one oversized standings table.
+
+`position` is the finishing position, or empty for a DNF. The log lists slots in
+entry order, so the script works the position out from `RaceTime` and writes that
+instead; the race time itself is not stored. Rows stay in slot order, so sort by
+`position` to read a race in finishing order.
 
 ## Running it on the server
 
@@ -57,7 +62,7 @@ Dux runs a web server at `/var/www/gtr2`. Build locally, then sync the built out
 
 ```bash
 npm run build
-rsync -avz --delete --exclude 'race_results.tsv' dist/ /mnt/dux/var/www/gtr2/
+rsync -avz --delete --exclude 'race_results.tsv' dist/ nolden.biz:/var/www/gtr2/
 ```
 
 Then run the python script and push the results to Dux.

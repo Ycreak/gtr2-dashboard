@@ -15,7 +15,7 @@ interface RawSlot {
   driver: string | null;
   vehicle: string | null;
   qualtime: string | null;
-  racetime: string | null;
+  position: number | null;
   bestlap: string | null;
 }
 
@@ -35,15 +35,17 @@ interface DriverStats {
   fastestLaps: number;
 }
 
-interface ProcessedResult extends RawSlot {
+interface ProcessedResult {
+  driver: string | null;
+  vehicle: string | null;
+  qualtime: string | null;
+  bestlap: string | null;
   driverName: string;
-  vehicle: string;
   isDNF: boolean;
   position: number | string;
   ptsEarned: number;
   isFastestQual: boolean;
   isFastestLap: boolean;
-  isFastestRaceTime: boolean;
 }
 
 interface ProcessedRace {
@@ -83,6 +85,11 @@ const raceTimeToMs = (timeStr: string | null): number => {
 
 // --- TSV Parsing ---
 
+const toPosition = (raw: string): number | null => {
+  const value = Number(raw);
+  return raw !== "" && Number.isInteger(value) && value > 0 ? value : null;
+};
+
 const parseTsv = (text: string): RawRace[] => {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
   if (lines.length < 2) return [];
@@ -117,7 +124,7 @@ const parseTsv = (text: string): RawRace[] => {
       driver: row.driver || null,
       vehicle: row.vehicle || null,
       qualtime: row.qualtime || null,
-      racetime: row.racetime || null,
+      position: toPosition(row.position),
       bestlap: row.bestlap || null,
     });
   }
@@ -220,7 +227,6 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   <th>Driver</th>
   <th>Qual Time</th>
   <th>Fastest Lap</th>
-  <th>Race Time</th>
   <th className="text-center">PTS</th>
   </tr>
   </thead>
@@ -237,9 +243,6 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     </td>
     <td className={slot.isFastestLap ? "fastest-time" : ""}>
     {slot.bestlap || "-"}
-    </td>
-    <td className={slot.isFastestRaceTime ? "fastest-time" : ""}>
-    {slot.racetime || "DNF"}
     </td>
     <td className="text-center points-earned">
     {slot.ptsEarned > 0 ? `+${slot.ptsEarned}` : "0"}
@@ -348,27 +351,24 @@ export default function App() {
       const bestLapTimesMs = race.standings.map((s) => raceTimeToMs(s.bestlap)).filter((ms) => ms < Infinity);
       const minBestLapTimeMs = bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
 
-      const raceTimesMs = race.standings.map((s) => raceTimeToMs(s.racetime)).filter((ms) => ms < Infinity);
-      const minRaceTimeMs = raceTimesMs.length > 0 ? Math.min(...raceTimesMs) : Infinity;
+      // Finishers in position order, then anyone who did not finish.
+      const standings = [...race.standings].sort(
+        (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
+      );
 
-      const standings = [...race.standings].sort((a, b) => raceTimeToMs(a.racetime) - raceTimeToMs(b.racetime));
-
-      let position = 1;
       const raceResults: ProcessedResult[] = [];
 
       standings.forEach((slot) => {
         const driverName = slot.driver || "Unknown";
         const vehicle = slot.vehicle || "Unknown";
-        const isDNF = !slot.racetime || slot.racetime.toUpperCase() === "DNF";
+        const isDNF = slot.position === null;
+        const position = slot.position;
 
         const slotQualMs = raceTimeToMs(slot.qualtime);
         const isFastestQual = slotQualMs === minQualTimeMs && minQualTimeMs !== Infinity;
 
         const slotBestLapMs = raceTimeToMs(slot.bestlap);
         const isFastestLap = slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
-
-        const slotRaceMs = raceTimeToMs(slot.racetime);
-        const isFastestRaceTime = slotRaceMs === minRaceTimeMs && minRaceTimeMs !== Infinity;
 
         if (!driversMap[driverName]) {
           driversMap[driverName] = {
@@ -389,7 +389,7 @@ export default function App() {
         if (isFastestLap) driversMap[driverName].fastestLaps += 1;
 
         let ptsEarned = 0;
-        if (!isDNF) {
+        if (position !== null) {
           if (position <= POINTS_SYSTEM.length) ptsEarned += POINTS_SYSTEM[position - 1];
           if (position === 1) driversMap[driverName].wins += 1;
         }
@@ -404,14 +404,11 @@ export default function App() {
           driverName,
           vehicle,
           isDNF,
-          position: isDNF ? "-" : position,
+          position: slot.position ?? "-",
           ptsEarned,
           isFastestQual,
           isFastestLap,
-          isFastestRaceTime,
         });
-
-        if (!isDNF) position++;
       });
 
         pRaces.push({

@@ -16,6 +16,7 @@ Usage:
 """
 
 import argparse
+import math
 import os
 import re
 import subprocess
@@ -36,18 +37,24 @@ TSV_HEADER: list[str] = [
     "driver",
     "vehicle",
     "qualtime",
-    "racetime",
+    "position",
     "bestlap",
 ]
 
 
 class Slot(TypedDict):
-    """One driver's result within a single race."""
+    """One driver's result within a single race.
+
+    racetime is read from the log only to work out finishing order; it is not
+    written to the TSV. position is what survives, or None for a DNF.
+    """
+
     driver: str | None
     vehicle: str | None
     qualtime: str | None
     racetime: str | None
     bestlap: str | None
+    position: int | None
 
 
 class RaceData(TypedDict):
@@ -105,6 +112,37 @@ def extract_track_name(scene_path: str | None) -> str | None:
     return scene_path.strip()
 
 
+def race_time_to_ms(value: str | None) -> float:
+    """Convert a GTR2 time to milliseconds.
+
+    Args:
+        value: A time like "1:12.890" or "0:06:20.112", or "DNF".
+
+    Returns:
+        The time in milliseconds, or infinity for DNF and anything
+        unparsable, so that non-finishers sort last.
+    """
+    if not value or value.upper() == "DNF":
+        return math.inf
+
+    parts = value.split(":")
+    if len(parts) == 3:
+        hours, minutes, seconds = parts
+    elif len(parts) == 2:
+        hours, minutes, seconds = "0", parts[0], parts[1]
+    else:
+        return math.inf
+
+    try:
+        return (
+            int(hours) * 3_600_000
+            + int(minutes) * 60_000
+            + float(seconds) * 1_000
+        )
+    except ValueError:
+        return math.inf
+
+
 def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
     """Parse one race out of a GTR2 results log.
 
@@ -116,8 +154,9 @@ def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
         file_path: Path to raceresults.txt.
 
     Returns:
-        A RaceData with the track name, today's date, and one Slot per driver in
-        the order the log lists them.
+        A RaceData with the track name, today's date, and one Slot per driver.
+        Slots stay in the order the log lists them, but each carries the
+        finishing position derived from RaceTime, or None for a DNF.
 
     Raises:
         OSError: If the log cannot be read.
@@ -157,8 +196,20 @@ def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
                 "qualtime": qualtime.group(1).strip() if qualtime else None,
                 "racetime": racetime.group(1).strip() if racetime else None,
                 "bestlap": bestlap.group(1).strip() if bestlap else None,
+                "position": None,
             }
         )
+
+    # The log lists slots in entry order, so finishing position has to come
+    # from RaceTime. Anyone who did not finish keeps no position.
+    next_position = 1
+    for slot in sorted(
+        standings, key=lambda slot: race_time_to_ms(slot["racetime"])
+    ):
+        if race_time_to_ms(slot["racetime"]) == math.inf:
+            continue
+        slot["position"] = next_position
+        next_position += 1
 
     return {"track": track_name, "date": date, "standings": standings}
 
@@ -201,6 +252,7 @@ def append_to_tsv(data: RaceData, output_path: str | os.PathLike[str]) -> int:
             f.write("\t".join(TSV_HEADER) + "\n")
 
         for slot in data["standings"]:
+            position = slot.get("position")
             row = [
                 str(race_id),
                 clean_field(data.get("date")),
@@ -208,7 +260,7 @@ def append_to_tsv(data: RaceData, output_path: str | os.PathLike[str]) -> int:
                 clean_field(slot.get("driver")),
                 clean_field(slot.get("vehicle")),
                 clean_field(slot.get("qualtime")),
-                clean_field(slot.get("racetime")),
+                "" if position is None else str(position),
                 clean_field(slot.get("bestlap")),
             ]
             f.write("\t".join(row) + "\n")
