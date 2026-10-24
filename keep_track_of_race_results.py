@@ -31,7 +31,7 @@ from typing import NamedTuple, TypedDict
 RESULTS_DIR: str = os.path.expanduser(
     "~/Data/Games/GTR2_PARTY/UserData/LOG_Dedicated/Results"
 )
-CHECK_INTERVAL: int = 2  # Seconds between file checks
+CHECK_INTERVAL: int = 10  # Seconds between file checks
 
 # Matches <session>_<YYYY>_<MM>_<DD>_<HH>_<mm>_<ss>_Race.txt. Only the race
 # logs are of interest: the same folder also holds Practice and Qualify logs, and

@@ -17,8 +17,6 @@ interface RawSlot {
   qualtime: string | null;
   position: number | null;
   bestlap: string | null;
-  // Only present in older TSV files, which stored the total race time instead
-  // of the finishing position. See derivePositionsFromRaceTimes.
   racetime?: string | null;
 }
 
@@ -93,12 +91,7 @@ const toPosition = (raw: string): number | null => {
   return raw !== "" && Number.isInteger(value) && value > 0 ? value : null;
 };
 
-// Older versions of keep_track_of_race_results.py put the total race time in
-// column 7 and headed it "racetime". The dashboard reads columns by header name,
-// so those files looked like they had no positions at all and every driver was
-// scored as a DNF with zero points. A finishing position is just the rank of that
-// race time within its race, so the positions can be recovered from those files
-// instead of showing a silently wrong championship.
+// The position of a racer is derived from their total racetime
 const derivePositionsFromRaceTimes = (races: RawRace[]): void => {
   // Non-finishers must sort last without producing Infinity - Infinity = NaN,
   // which would leave the order undefined.
@@ -130,10 +123,9 @@ const parseTsv = (text: string): RawRace[] => {
     throw new Error("Unexpected response: not a race results TSV");
   }
 
-  // Without a position column and without the legacy race time column there is
-  // nothing to rank drivers by. Say so plainly, because the alternative is a
-  // championship that silently reads zero points for everybody.
   const hasPositionColumn = header.includes("position");
+
+  //TODO: remove this if the code still works the next LAN party
   const hasLegacyRaceTimeColumn = header.includes("racetime");
   if (!hasPositionColumn && !hasLegacyRaceTimeColumn) {
     throw new Error(
