@@ -17,6 +17,7 @@ interface RawSlot {
   qualtime: string | null;
   position: number | null;
   bestlap: string | null;
+  racetime?: string | null;
 }
 
 interface RawRace {
@@ -90,6 +91,26 @@ const toPosition = (raw: string): number | null => {
   return raw !== "" && Number.isInteger(value) && value > 0 ? value : null;
 };
 
+// The position of a racer is derived from their total racetime
+const derivePositionsFromRaceTimes = (races: RawRace[]): void => {
+  // Non-finishers must sort last without producing Infinity - Infinity = NaN,
+  // which would leave the order undefined.
+  const timeOf = (slot: RawSlot): number => {
+    const ms = raceTimeToMs(slot.racetime ?? null);
+    return ms === Infinity ? Number.MAX_SAFE_INTEGER : ms;
+  };
+
+  races.forEach((race) => {
+    const ranked = [...race.standings].sort((a, b) => timeOf(a) - timeOf(b));
+    let nextPosition = 1;
+    ranked.forEach((slot) => {
+      if (raceTimeToMs(slot.racetime ?? null) === Infinity) return;
+      slot.position = nextPosition;
+      nextPosition += 1;
+    });
+  });
+};
+
 const parseTsv = (text: string): RawRace[] => {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
   if (lines.length < 2) return [];
@@ -100,6 +121,18 @@ const parseTsv = (text: string): RawRace[] => {
   // status 200), so a successful response alone does not prove we got data.
   if (!header.includes("race_id") || !header.includes("driver")) {
     throw new Error("Unexpected response: not a race results TSV");
+  }
+
+  const hasPositionColumn = header.includes("position");
+
+  //TODO: remove this if the code still works the next LAN party
+  const hasLegacyRaceTimeColumn = header.includes("racetime");
+  if (!hasPositionColumn && !hasLegacyRaceTimeColumn) {
+    throw new Error(
+      `Unexpected TSV columns: expected a "position" column but found ` +
+        `[${header.join(", ")}]. Regenerate race_results.tsv with ` +
+        `keep_track_of_race_results.py.`
+    );
   }
 
   const races: RawRace[] = [];
@@ -126,7 +159,12 @@ const parseTsv = (text: string): RawRace[] => {
       qualtime: row.qualtime || null,
       position: toPosition(row.position),
       bestlap: row.bestlap || null,
+      racetime: row.racetime || null,
     });
+  }
+
+  if (!hasPositionColumn) {
+    derivePositionsFromRaceTimes(races);
   }
 
   return races;

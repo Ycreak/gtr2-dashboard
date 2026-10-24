@@ -1,85 +1,71 @@
-race_id	date	track	driver	vehicle	qualtime	racetime	bestlap
-1	2026-07-10	Magny-Cours	ApexPredator	Alfa Romeo GTA	0:56.110	0:06:20.112	1:12.890
-1	2026-07-10	Magny-Cours	Styx	Mini Cooper 1275S Gr2	0:56.314	0:06:24.692	1:14.076
-1	2026-07-10	Magny-Cours	McHorsepower	Mini Cooper 1275S Gr2	0:56.597	0:06:26.839	1:13.998
-1	2026-07-10	Magny-Cours	Yggdrasil	Abarth 1000TC Gr2	0:56.890	0:06:31.402	1:13.411
-1	2026-07-10	Magny-Cours	OversteerOllie	BMW 2002 Ti	0:57.012	0:06:33.110	1:14.200
-1	2026-07-10	Magny-Cours	ShiftHappens	Lotus Cortina	0:57.250	0:06:35.890	1:14.650
-1	2026-07-10	Magny-Cours	TrackMonster	Porsche 911 RSR	0:56.400	0:06:38.204	1:13.110
-1	2026-07-10	Magny-Cours	LeadFoot	Ford Mustang Boss 302	0:57.800	0:06:40.512	1:15.012
-1	2026-07-10	Magny-Cours	NitroNick	Alpine A110	0:57.910	0:06:42.119	1:15.300
-1	2026-07-10	Magny-Cours	DriftKing	Shelby GT350	0:58.120	0:06:45.001	1:15.890
-1	2026-07-10	Magny-Cours	BrakingPoint	Jaguar MkII	0:58.450	0:06:48.330	1:16.100
-1	2026-07-10	Magny-Cours	RevLimiter	Chevrolet Corvette C3	0:58.900	0:06:52.100	1:16.800
-1	2026-07-10	Magny-Cours	TurboTodd	Fiat Abarth 850TC	0:59.200	DNF	1:18.001
-1	2026-07-10	Magny-Cours	Uriel	Abarth 1000TC Gr2	0:57.102	DNF	1:16.204
-2	2026-07-10	Magny-Club	Yggdrasil	Abarth 1000TC Gr2	0:56.460	0:06:18.193	1:13.210
-2	2026-07-10	Magny-Club	McHorsepower	Mini Cooper 1275S Gr2	0:56.711	0:06:22.415	1:14.112
-2	2026-07-10	Magny-Club	ApexPredator	Alfa Romeo GTA	0:55.800	0:06:23.001	1:12.950
-2	2026-07-10	Magny-Club	Styx	Mini Cooper 1275S Gr2	0:56.882	0:06:25.109	1:14.890
-2	2026-07-10	Magny-Club	ShiftHappens	Lotus Cortina	0:56.990	0:06:27.400	1:14.300
-2	2026-07-10	Magny-Club	OversteerOllie	BMW 2002 Ti	0:57.120	0:06:29.800	1:14.700
-2	2026-07-10	Magny-Club	NitroNick	Alpine A110	0:57.300	0:06:31.210	1:15.000
-2	2026-07-10	Magny-Club	TrackMonster	Porsche 911 RSR	0:56.100	0:06:33.500	1:13.050
-2	2026-07-10	Magny-Club	LeadFoot	Ford Mustang Boss 302	0:57.650	0:06:36.100	1:15.200
-2	2026-07-10	Magny-Club	DriftKing	Shelby GT350	0:57.900	0:06:39.400	1:15.600
-2	2026-07-10	Magny-Club	BrakingPoint	Jaguar MkII	0:58.200	0:06:42.800	1:16.000
-2	2026-07-10	Magny-Club	TurboTodd	Fiat Abarth 850TC	0:58.800	0:06:46.120	1:16.900
-2	2026-07-10	Magny-Club	RevLimiter	Chevrolet Corvette C3	0:58.500	DNF	1:16.400
-2	2026-07-10	Magny-Club	Uriel	Abarth 1000TC Gr2	0:55.912	DNF	1:14.002
-3	2026-07-17	Donnington	Uriel	Abarth 1000TC Gr2	0:55.104	0:06:12.880	1:12.450
-3	2026-07-17	Donnington	ApexPredator	Alfa Romeo GTA	0:55.300	0:06:14.100	1:12.600
-3	2026-07-17	Donnington	McHorsepower	Mini Cooper 1275S Gr2	0:55.890	0:06:15.601	1:13.109
-3	2026-07-17	Donnington	Yggdrasil	Abarth 1000TC Gr2	0:56.210	0:06:19.332	1:13.882
-3	2026-07-17	Donnington	Styx	Mini Cooper 1275S Gr2	0:56.002	0:06:21.445	1:14.001
-3	2026-07-17	Donnington	TrackMonster	Porsche 911 RSR	0:55.700	0:06:22.900	1:13.000
-3	2026-07-17	Donnington	ShiftHappens	Lotus Cortina	0:56.400	0:06:24.500	1:14.110
-3	2026-07-17	Donnington	OversteerOllie	BMW 2002 Ti	0:56.600	0:06:26.100	1:14.350
-3	2026-07-17	Donnington	NitroNick	Alpine A110	0:56.850	0:06:28.400	1:14.800
-3	2026-07-17	Donnington	LeadFoot	Ford Mustang Boss 302	0:57.100	0:06:31.000	1:15.100
-3	2026-07-17	Donnington	DriftKing	Shelby GT350	0:57.400	0:06:33.200	1:15.500
-3	2026-07-17	Donnington	BrakingPoint	Jaguar MkII	0:57.800	0:06:36.900	1:15.900
-3	2026-07-17	Donnington	RevLimiter	Chevrolet Corvette C3	0:58.100	0:06:40.000	1:16.200
-3	2026-07-17	Donnington	TurboTodd	Fiat Abarth 850TC	0:58.500	0:06:44.300	1:16.800
-4	2026-07-17	Monza	McHorsepower	Mini Cooper 1275S Gr2	0:55.612	0:06:09.110	1:12.304
-4	2026-07-17	Monza	Uriel	Abarth 1000TC Gr2	0:56.001	0:06:11.412	1:11.890
-4	2026-07-17	Monza	ApexPredator	Alfa Romeo GTA	0:55.200	0:06:12.500	1:12.100
-4	2026-07-17	Monza	Styx	Mini Cooper 1275S Gr2	0:55.990	0:06:14.889	1:13.011
-4	2026-07-17	Monza	TrackMonster	Porsche 911 RSR	0:55.400	0:06:16.200	1:12.500
-4	2026-07-17	Monza	ShiftHappens	Lotus Cortina	0:56.100	0:06:18.900	1:13.600
-4	2026-07-17	Monza	OversteerOllie	BMW 2002 Ti	0:56.300	0:06:21.000	1:13.900
-4	2026-07-17	Monza	NitroNick	Alpine A110	0:56.500	0:06:23.400	1:14.200
-4	2026-07-17	Monza	LeadFoot	Ford Mustang Boss 302	0:56.800	0:06:25.800	1:14.500
-4	2026-07-17	Monza	DriftKing	Shelby GT350	0:57.100	0:06:28.100	1:14.900
-4	2026-07-17	Monza	RevLimiter	Chevrolet Corvette C3	0:57.400	0:06:31.000	1:15.300
-4	2026-07-17	Monza	BrakingPoint	Jaguar MkII	0:57.700	0:06:34.200	1:15.800
-4	2026-07-17	Monza	TurboTodd	Fiat Abarth 850TC	0:58.200	0:06:38.500	1:16.400
-4	2026-07-17	Monza	Yggdrasil	Abarth 1000TC Gr2	0:56.330	DNF	1:14.200
-5	2026-07-24	Spa	Uriel	Abarth 1000TC Gr2	0:54.890	0:06:08.520	1:11.201
-5	2026-07-24	Spa	McHorsepower	Mini Cooper 1275S Gr2	0:55.110	0:06:10.004	1:11.950
-5	2026-07-24	Spa	Yggdrasil	Abarth 1000TC Gr2	0:55.302	0:06:11.210	1:12.100
-5	2026-07-24	Spa	ApexPredator	Alfa Romeo GTA	0:55.010	0:06:12.800	1:11.800
-5	2026-07-24	Spa	TrackMonster	Porsche 911 RSR	0:55.200	0:06:14.100	1:12.050
-5	2026-07-24	Spa	ShiftHappens	Lotus Cortina	0:55.700	0:06:16.300	1:12.900
-5	2026-07-24	Spa	OversteerOllie	BMW 2002 Ti	0:55.900	0:06:18.500	1:13.200
-5	2026-07-24	Spa	NitroNick	Alpine A110	0:56.100	0:06:20.900	1:13.600
-5	2026-07-24	Spa	LeadFoot	Ford Mustang Boss 302	0:56.400	0:06:23.000	1:14.000
-5	2026-07-24	Spa	DriftKing	Shelby GT350	0:56.700	0:06:25.800	1:14.400
-5	2026-07-24	Spa	BrakingPoint	Jaguar MkII	0:57.000	0:06:28.900	1:15.000
-5	2026-07-24	Spa	RevLimiter	Chevrolet Corvette C3	0:57.300	0:06:31.500	1:15.400
-5	2026-07-24	Spa	TurboTodd	Fiat Abarth 850TC	0:57.900	0:06:35.100	1:16.000
-5	2026-07-24	Spa	Styx	Mini Cooper 1275S Gr2	0:55.600	DNF	1:13.400
-6	2026-07-24	Hockenheim	McHorsepower	Mini Cooper 1275S Gr2	0:54.980	0:06:07.990	1:11.540
-6	2026-07-24	Hockenheim	Yggdrasil	Abarth 1000TC Gr2	0:55.100	0:06:10.112	1:12.010
-6	2026-07-24	Hockenheim	ApexPredator	Alfa Romeo GTA	0:54.850	0:06:11.500	1:11.400
-6	2026-07-24	Hockenheim	Uriel	Abarth 1000TC Gr2	0:55.420	0:06:14.200	1:12.800
-6	2026-07-24	Hockenheim	Styx	Mini Cooper 1275S Gr2	0:55.801	0:06:16.300	1:13.002
-6	2026-07-24	Hockenheim	TrackMonster	Porsche 911 RSR	0:55.200	0:06:17.800	1:12.200
-6	2026-07-24	Hockenheim	ShiftHappens	Lotus Cortina	0:55.900	0:06:20.100	1:13.100
-6	2026-07-24	Hockenheim	OversteerOllie	BMW 2002 Ti	0:56.100	0:06:22.400	1:13.500
-6	2026-07-24	Hockenheim	NitroNick	Alpine A110	0:56.300	0:06:24.900	1:13.900
-6	2026-07-24	Hockenheim	LeadFoot	Ford Mustang Boss 302	0:56.600	0:06:27.100	1:14.200
-6	2026-07-24	Hockenheim	DriftKing	Shelby GT350	0:56.900	0:06:29.800	1:14.700
-6	2026-07-24	Hockenheim	BrakingPoint	Jaguar MkII	0:57.200	0:06:32.400	1:15.100
-6	2026-07-24	Hockenheim	RevLimiter	Chevrolet Corvette C3	0:57.500	0:06:35.000	1:15.600
-6	2026-07-24	Hockenheim	TurboTodd	Fiat Abarth 850TC	0:58.000	DNF	1:16.200
+race_id	date	track	driver	vehicle	qualtime	position	bestlap
+9	2026-10-04	Magny-Cours	McHorsepower	Fulvia 1600 Fanalona	0:55.653	6	0:54.476
+9	2026-10-04	Magny-Cours	REX	Mini Cooper 1275S Gr2	0:54.930	4	0:54.177
+9	2026-10-04	Magny-Cours	BRUCE	Mini Cooper 1275S Gr2	0:53.536	5	0:54.186
+9	2026-10-04	Magny-Cours	URIEL	Abarth 1000TC Gr2	0:53.862	3	0:54.104
+9	2026-10-04	Magny-Cours	DUX	Mini Cooper 1275S Gr2	0:59.675	7	0:56.329
+9	2026-10-04	Magny-Cours	STYX	Mini Cooper 1275S Gr2	0:53.253	2	0:52.916
+9	2026-10-04	Magny-Cours	MYRRHA	Mini Cooper 1275S Gr2	0:53.136	1	0:51.956
+9	2026-10-04	Magny-Cours	DANDELION	Mini Cooper 1275S Gr2	0:57.748	8	0:59.757
+11	2026-10-04	Magny-Cours	McHorsepower	Fulvia 1600 Fanalona	1:18.991	6	1:18.770
+11	2026-10-04	Magny-Cours	URIEL	Abarth 1000TC Gr2	1:16.880	2	1:15.974
+11	2026-10-04	Magny-Cours	REX	Mini Cooper 1275S Gr2	1:18.841	5	1:17.693
+11	2026-10-04	Magny-Cours	STYX	Mini Cooper 1275S Gr2	1:15.976	1	1:16.748
+11	2026-10-04	Magny-Cours	BRUCE	Mini Cooper 1275S Gr2	1:17.040	3	1:16.750
+11	2026-10-04	Magny-Cours	DUX	Mini Cooper 1275S Gr2	1:30.627	7	1:19.858
+11	2026-10-04	Magny-Cours	MYRRHA	Mini Cooper 1275S Gr2	1:16.759	4	1:17.211
+11	2026-10-04	Magny-Cours	DANDELION	Mini Cooper 1275S Gr2	1:34.370	8	1:21.162
+13	2026-10-04	Anderstorp	McHorsepower	Fulvia 1600 Fanalona	2:04.794		2:12.901
+13	2026-10-04	Anderstorp	BRUCE	Mini Cooper 1275S Gr2	2:02.076	1	2:01.148
+13	2026-10-04	Anderstorp	REX	Mini Cooper 1275S Gr2	2:04.417	3	2:04.279
+13	2026-10-04	Anderstorp	STYX	Mini Cooper 1275S Gr2	2:06.457	4	2:04.622
+13	2026-10-04	Anderstorp	MYRRHA	Mini Cooper 1275S Gr2	2:02.906	5	2:05.768
+13	2026-10-04	Anderstorp	URIEL	Abarth 1000TC Gr2	2:01.800	2	2:00.839
+13	2026-10-04	Anderstorp	DANDELION	Mini Cooper 1275S Gr2	2:12.568	7	2:09.275
+13	2026-10-04	Anderstorp	DUX	Mini Cooper 1275S Gr2	2:13.552	6	2:08.356
+14	2026-10-04	Monza	URIEL	Abarth 1000TC Gr2	1:13.414	3	1:13.474
+14	2026-10-04	Monza	BRUCE	Mini Cooper 1275S Gr2	1:14.226	6	1:14.222
+14	2026-10-04	Monza	STYX	Mini Cooper 1275S Gr2		4	1:13.125
+14	2026-10-04	Monza	McHorsepower	Fulvia 1600 Fanalona	1:12.329	2	1:13.026
+14	2026-10-04	Monza	REX	Mini Cooper 1275S Gr2	1:14.194	5	1:14.049
+14	2026-10-04	Monza	DANDELION	Mini Cooper 1275S Gr2		7	1:17.900
+14	2026-10-04	Monza	MYRRHA	Mini Cooper 1275S Gr2	1:13.875	1	1:13.641
+14	2026-10-04	Monza	DUX	Mini Cooper 1275S Gr2	1:14.575	8	1:16.604
+16	2026-10-04	LagunaSeca_GP	McHorsepower	Fulvia 1600 Fanalona	1:59.155	3	1:57.458
+16	2026-10-04	LagunaSeca_GP	DANDELION	Mini Cooper 1275S Gr2	2:13.023		2:35.995
+16	2026-10-04	LagunaSeca_GP	BRUCE	Mini Cooper 1275S Gr2	1:59.463	1	1:58.207
+16	2026-10-04	LagunaSeca_GP	STYX	Mini Cooper 1275S Gr2	1:59.656	2	1:58.419
+16	2026-10-04	LagunaSeca_GP	MYRRHA	Mini Cooper 1275S Gr2	2:11.895	4	1:57.867
+16	2026-10-04	LagunaSeca_GP	DUX	Mini Cooper 1275S Gr2	2:32.281		2:19.924
+16	2026-10-04	LagunaSeca_GP	REX	Mini Cooper 1275S Gr2	2:00.230	5	1:59.688
+16	2026-10-04	LagunaSeca_GP	URIEL	Abarth 1000TC Gr2		6	1:57.007
+17	2026-10-04	Donington	BRUCE	Mini Cooper 1275S Gr2	1:32.247	5	1:33.218
+17	2026-10-04	Donington	STYX	Mini Cooper 1275S Gr2	1:30.800	1	1:34.289
+17	2026-10-04	Donington	MYRRHA	Mini Cooper 1275S Gr2	1:31.610	2	1:34.066
+17	2026-10-04	Donington	REX	Mini Cooper 1275S Gr2	1:34.575	6	1:35.462
+17	2026-10-04	Donington	URIEL	Abarth 1000TC Gr2	1:32.543	4	1:32.503
+17	2026-10-04	Donington	McHorsepower	Abarth OT1000 Berlina	1:34.716	3	1:33.961
+17	2026-10-04	Donington	DUX	Mini Cooper 1275S Gr2	1:47.541		1:48.575
+17	2026-10-04	Donington	DANDELION	Mini Cooper 1275S Gr2	1:53.558	7	1:50.120
+18	2026-10-04	75Oesterreich	URIEL	Abarth 1000TC Gr2	2:21.060	2	2:17.411
+18	2026-10-04	75Oesterreich	DUX	Mini Cooper 1275S Gr2	2:26.014	5	2:23.349
+18	2026-10-04	75Oesterreich	REX	Ford Cortina GT	2:23.144	8	2:21.045
+18	2026-10-04	75Oesterreich	MYRRHA	Mini Cooper 1275S Gr2	2:22.564	4	2:21.785
+18	2026-10-04	75Oesterreich	STYX	Mini Cooper 1275S Gr2	2:23.550	3	2:21.427
+18	2026-10-04	75Oesterreich	BRUCE	Mini Cooper 1275S Gr2	2:20.330	1	2:19.638
+18	2026-10-04	75Oesterreich	DANDELION	Mini Cooper 1275S Gr2	2:30.475	7	2:27.781
+18	2026-10-04	75Oesterreich	McHorsepower	Abarth OT1000 Berlina	2:25.234	6	2:24.683
+19	2026-10-04	Glencehill	STYX	Mini Cooper 1275S Gr2	1:55.990	1	1:56.350
+19	2026-10-04	Glencehill	REX	Mini Cooper 1275S Gr2	1:57.424	6	1:56.940
+19	2026-10-04	Glencehill	URIEL	Abarth 1000TC Gr2	1:53.599	2	1:56.320
+19	2026-10-04	Glencehill	BRUCE	Mini Cooper 1275S Gr2	1:56.411	3	1:55.732
+19	2026-10-04	Glencehill	MYRRHA	Mini Cooper 1275S Gr2	1:58.284	5	1:55.372
+19	2026-10-04	Glencehill	McHorsepower	Fulvia 1600 Fanalona	1:52.649	4	1:56.452
+19	2026-10-04	Glencehill	DUX	Mini Cooper 1275S Gr2			2:13.290
+21	2026-10-04	Zandvoort07	McHorsepower	Fulvia 1600 Fanalona	2:15.506	1	2:14.864
+21	2026-10-04	Zandvoort07	URIEL	Abarth 1000TC Gr2	2:14.268	4	2:16.548
+21	2026-10-04	Zandvoort07	REX	Mini Cooper 1275S Gr2	2:20.814		2:19.125
+21	2026-10-04	Zandvoort07	STYX	Mini Cooper 1275S Gr2	2:23.038	2	2:16.736
+21	2026-10-04	Zandvoort07	BRUCE	Mini Cooper 1275S Gr2	2:18.090	3	2:17.343
+21	2026-10-04	Zandvoort07	MYRRHA	Mini Cooper 1275S Gr2	2:32.931	6	2:28.375
+21	2026-10-04	Zandvoort07	DUX	Mini Cooper 1275S Gr2	2:48.601	5	2:27.904

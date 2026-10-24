@@ -1,8 +1,11 @@
-r"""Watch GTR2's race log and append the results to a TSV file.
+r"""Watch GTR2's race logs and append the results to a TSV file.
 
-GTR2 rewrites raceresults.txt after every race. This script polls that file,
-pulls out the track and the per-driver times, and appends them to a TSV file that
-the React dashboard reads.
+The dedicated server drops one log per session into LOG_Dedicated/Results, named
+<session>_<date>_<time>_Race.txt. It creates that log the moment a race starts,
+with only the track in it, and rewrites the same file with the results once the
+race is over. This script polls the folder, pulls the track and the per-driver
+times out of the newest race log, and appends them to a TSV file that the React
+dashboard reads.
 
 The output holds one row per driver. Rows belonging to the same race share a
 race_id, because a single date can contain several races.
@@ -22,13 +25,23 @@ import re
 import subprocess
 import time
 from datetime import datetime
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 
 
-TARGET_FILE: str = os.path.expanduser(
-    "~/Data/Games/GTR2_PARTY/UserData/Log/Results/raceresults.txt"
+RESULTS_DIR: str = os.path.expanduser(
+    "~/Data/Games/GTR2_PARTY/UserData/LOG_Dedicated/Results"
 )
-CHECK_INTERVAL: int = 2  # Seconds between file checks
+CHECK_INTERVAL: int = 10  # Seconds between file checks
+
+# Matches <session>_<YYYY>_<MM>_<DD>_<HH>_<mm>_<ss>_Race.txt. Only the race
+# logs are of interest: the same folder also holds Practice and Qualify logs, and
+# a Qualify log written after the race would otherwise look like the newest one.
+# The session name may itself contain underscores, so the timestamp is anchored
+# to the end of the name. It is zero padded, which makes it sort as text in
+# chronological order.
+RACE_FILE_PATTERN: re.Pattern[str] = re.compile(
+    r"_(\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2})_Race\.txt$"
+)
 
 TSV_HEADER: list[str] = [
     "race_id",
@@ -63,6 +76,20 @@ class RaceData(TypedDict):
     track: str | None
     date: str
     standings: list[Slot]
+
+
+class RaceLog(NamedTuple):
+    """One race log on disk, together with the stats used to spot a rewrite.
+
+    Two logs compare equal only when they are the same file at the same size and
+    modification time. GTR2 fills in the results by rewriting the log it created
+    at race start, so a change in size or mtime on the newest log is what marks
+    a race as finished.
+    """
+
+    path: str
+    size: int
+    mtime: float
 
 
 def clean_field(value: str | None) -> str:
@@ -143,6 +170,51 @@ def race_time_to_ms(value: str | None) -> float:
         return math.inf
 
 
+def find_latest_race_log(
+    directory: str | os.PathLike[str],
+) -> RaceLog | None:
+    """Find the most recent race log in a dedicated server results folder.
+
+    Every race gets its own log and old logs are never touched again, so the
+    newest one by the timestamp in its name is the race to read. That timestamp
+    is used in preference to the modification time, because it says when the
+    race was run; the modification time only says when the results were written
+    and can be scrambled by copying the folder around. Modification time breaks
+    ties instead.
+
+    Args:
+        directory: Folder holding the race logs.
+
+    Returns:
+        The newest race log with its size and modification time, or None when
+        the folder is missing, unreadable, or holds no race logs.
+    """
+    try:
+        names = os.listdir(directory)
+    except OSError:
+        return None
+
+    # timestamp, path, size, mtime for every race log in the folder
+    candidates: list[tuple[str, str, int, float]] = []
+    for name in names:
+        match = RACE_FILE_PATTERN.search(name)
+        if match is None:
+            continue
+
+        path = os.path.join(directory, name)
+        try:
+            info = os.stat(path)
+        except OSError:
+            continue  # Vanished between listing the folder and stat-ing it.
+        candidates.append((match.group(1), path, info.st_size, info.st_mtime))
+
+    if not candidates:
+        return None
+
+    _, path, size, mtime = max(candidates, key=lambda c: (c[0], c[3]))
+    return RaceLog(path=path, size=size, mtime=mtime)
+
+
 def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
     """Parse one race out of a GTR2 results log.
 
@@ -150,8 +222,13 @@ def parse_race_results(file_path: str | os.PathLike[str]) -> RaceData:
     from a [SlotXXX] block. Any field the log omits is None rather than an empty
     string, which the dashboard renders as a dash.
 
+    A race that is still running has no [SlotXXX] blocks yet, so it comes back
+    with an empty standings list rather than raising. That is the signal the
+    caller uses to tell a race in progress from a finished one.
+
     Args:
-        file_path: Path to raceresults.txt.
+        file_path: Path to a race log, either the one in the results folder or
+            the single raceresults.txt a game client writes.
 
     Returns:
         A RaceData with the track name, today's date, and one Slot per driver.
@@ -314,18 +391,73 @@ def push_to_server(
     return True, "sent"
 
 
+def handle_race_log(
+    race_log: RaceLog,
+    output_file: str | os.PathLike[str],
+    push_to: str | None,
+) -> str:
+    """Append one race log to the TSV and push it, then report what happened.
+
+    A race log appears the moment a race starts and is rewritten with the
+    results once it finishes, so a log without any drivers is a race still in
+    progress. Those are skipped rather than appended, because appending them
+    would record a race with no rows.
+
+    Nothing is raised: a bad log or a full disk is reported in the returned
+    message so the watcher carries on instead of dying.
+
+    Args:
+        race_log: The newest race log, as returned by find_latest_race_log.
+        output_file: Path to the TSV file to append to.
+        push_to: An rsync destination, or None to only write the local TSV.
+
+    Returns:
+        A one line description of what was done, or of why nothing was written.
+    """
+    name = os.path.basename(race_log.path)
+
+    # The game writes the results in one go, so a short pause is enough to keep
+    # us from reading a half-written log.
+    time.sleep(0.5)
+
+    try:
+        parsed = parse_race_results(race_log.path)
+        if not parsed["standings"]:
+            return (
+                f"{name} has no driver results yet, "
+                "waiting for the race to finish"
+            )
+        race_id = append_to_tsv(parsed, output_file)
+    except Exception as error:
+        return f"error processing {name}: {error}"
+
+    message = f"appended race #{race_id} to {output_file}"
+
+    if not push_to:
+        return message
+
+    pushed, push_message = push_to_server(output_file, push_to)
+    if pushed:
+        return f"{message} and pushed it to {push_to}"
+    return f"{message}, but PUSH FAILED and local copy is safe: {push_message}"
+
+
 def main() -> None:
-    """Watch the GTR2 log and append each new race to the TSV.
+    """Watch the race log folder and append each finished race to the TSV.
 
-    Runs until interrupted. On the first poll a baseline timestamp is recorded
-    and deliberately not processed, so only modifications seen after startup
-    trigger a write.
+    Runs until interrupted. A race counts as new when the newest race log is a
+    different file than before, or the same file at a different size or
+    modification time, which is what happens when GTR2 rewrites a log it created
+    at the start of a race.
 
-    A failure to parse or write is logged and the loop continues; a failed push
+    On the first poll the newest log is recorded as a baseline and deliberately
+    not processed, so restarting the watcher cannot append the last race twice.
+
+    A failure to parse or write is reported and the loop continues; a failed push
     leaves the local copy intact and is retried on the next race.
     """
     parser = argparse.ArgumentParser(
-        description="Watch GTR2 race log and append TSV results."
+        description="Watch GTR2 race logs and append TSV results."
     )
     parser.add_argument(
         "-o",
@@ -346,50 +478,37 @@ def main() -> None:
 
     output_file: str = args.output
 
-    print(f"Watching for updates on {TARGET_FILE}...")
+    print(f"Watching for race logs in {RESULTS_DIR}...")
     print(f"Output target set to: {output_file}")
     if args.push_to:
         print(f"Will push to: {args.push_to}")
 
-    if not os.path.exists(TARGET_FILE):
+    if not os.path.isdir(RESULTS_DIR):
         print(
-            f"WARNING: {TARGET_FILE} does not exist yet. "
+            f"WARNING: {RESULTS_DIR} does not exist yet. "
             "Waiting for it to appear..."
         )
 
-    last_mtime: float | None = None
+    last_log: RaceLog | None = None
 
     while True:
-        if os.path.exists(TARGET_FILE):
-            current_mtime = os.path.getmtime(TARGET_FILE)
+        latest = find_latest_race_log(RESULTS_DIR)
 
-            # Check if file has been modified
-            if last_mtime is not None and current_mtime != last_mtime:
-                print("File update detected! Processing results...")
-                # Small pause to ensure file write is complete by the game
-                time.sleep(0.5)
+        if latest is None:
+            # No race log yet, or the folder is not there. Keep waiting.
+            time.sleep(CHECK_INTERVAL)
+            continue
 
-                try:
-                    parsed_data = parse_race_results(TARGET_FILE)
-                    race_id = append_to_tsv(parsed_data, output_file)
-                    print(
-                        f"Successfully appended race #{race_id} to {output_file}"
-                    )
-
-                    if args.push_to:
-                        pushed, message = push_to_server(
-                            output_file, args.push_to
-                        )
-                        if pushed:
-                            print(f"Pushed to {args.push_to}")
-                        else:
-                            print(
-                                f"Push FAILED, local copy is safe: {message}"
-                            )
-                except Exception as e:
-                    print(f"Error processing file: {e}")
-
-            last_mtime = current_mtime
+        if last_log is None:
+            # Baseline only. The newest race has almost certainly been recorded
+            # already, so processing it here would append it a second time on
+            # every restart.
+            last_log = latest
+            print(f"Latest race so far: {os.path.basename(latest.path)}")
+        elif latest != last_log:
+            last_log = latest
+            print(f"Change detected in {os.path.basename(latest.path)}")
+            print(f"  {handle_race_log(latest, output_file, args.push_to)}")
 
         time.sleep(CHECK_INTERVAL)
 

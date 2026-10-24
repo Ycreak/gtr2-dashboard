@@ -2,13 +2,13 @@
 
 A dashboard for the AOE PARTY GTR2 league results.
 
-GTR2 writes a log file after every race. A small Python script watches that log,
-pulls out the track and per-driver times, and appends them to a TSV file. A React
-app reads that TSV and renders the championship standings and all-time track
-records.
+The dedicated server writes one log file per race. A small Python script watches
+the log folder, pulls out the track and per-driver times, and appends them to a
+TSV file. A React app reads that TSV and renders the championship standings and
+all-time track records.
 
 ```
-raceresults.txt > keep_track_of_race_results.py > public/race_results.tsv > React app
+LOG_Dedicated/Results/*_Race.txt > keep_track_of_race_results.py > public/race_results.tsv > React app
 ```
 
 ## Requirements
@@ -31,10 +31,12 @@ Run the watcher in its own terminal:
 python3 keep_track_of_race_results.py -o public/race_results.tsv
 ```
 
-It prints which log file it is watching and then waits. Leave it running. After
-each race, GTR2 rewrites its log, the script notices within a couple of seconds
-and appends the new results to the TSV. The dashboard picks them up on its next
-poll.
+It prints which folder it is watching and then waits. Leave it running. Each
+race gets its own `*_Race.txt` log in `UserData/LOG_Dedicated/Results`, created
+the moment the race starts and rewritten with the results once it is over, so the
+script notices within a couple of seconds and appends the new results to the TSV.
+A log with no drivers in it means the race is still running, and is skipped
+until the results arrive. The dashboard picks them up on its next poll.
 
 
 ## TSV format
