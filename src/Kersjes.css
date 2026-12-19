@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Bungee&display=swap');
+
+/* ==========================================
+   KERSJES MODE
+   ========================================== */
+
+.kersjes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  animation: kersjes-pulse 1.4s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+.kersjes-crown {
+  font-size: 2rem;
+  line-height: 1;
+  color: #ffd23f;
+  text-shadow: 0 0 6px rgba(255, 210, 63, 0.9), 0 0 18px rgba(255, 170, 0, 0.6);
+  animation: kersjes-crown 1.4s ease-in-out infinite;
+}
+
+.kersjes-stack {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.kersjes-name-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.kersjes-name {
+  display: inline-block;
+  font-family: 'Bungee Shade', 'Bungee', 'Chivo', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  background: linear-gradient(
+    100deg,
+    #7a4a0a 0%,
+    #f7d774 22%,
+    #fffbe0 38%,
+    #ffd23f 52%,
+    #b8860b 72%,
+    #fff3b0 86%,
+    #7a4a0a 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 50, 0.75)) drop-shadow(0 2px 0 #3a2400);
+  animation: kersjes-shine 1.3s linear infinite;
+}
+
+.kersjes-title {
+  margin-top: 0.25rem;
+  font-family: 'Bungee', 'Bebas Neue', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  color: #ffd23f;
+  text-shadow: 0 0 8px rgba(255, 200, 50, 0.7);
+}
+
+.kersjes-sparkle {
+  position: absolute;
+  color: #fff7c2;
+  text-shadow: 0 0 6px #ffd23f, 0 0 12px #ffae00;
+  pointer-events: none;
+  animation: kersjes-twinkle 1.1s ease-in-out infinite;
+}
+
+/* The whole row turns into a gold podium. */
+tr.kersjes-row {
+  background-color: #2a1d05 !important;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(255, 240, 180, 0.28) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  background-size: 300% 100%;
+  animation: kersjes-row-bg 1.4s ease-in-out infinite, kersjes-sweep 2.6s linear infinite;
+}
+
+tr.kersjes-row td {
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+  border-top: 2px solid #e0b030;
+  border-bottom: 2px solid #e0b030;
+  color: #ffe9a8;
+  font-weight: 700;
+}
+
+tr.kersjes-row td:first-child {
+  border-left: 2px solid #e0b030;
+}
+
+tr.kersjes-row td:last-child {
+  border-right: 2px solid #e0b030;
+}
+
+tr.kersjes-row .points-total,
+tr.kersjes-row .points-earned,
+tr.kersjes-row .time {
+  color: #ffd23f;
+  font-size: 1.35em;
+  text-shadow: 0 0 8px rgba(255, 200, 50, 0.6);
+}
+
+tr.kersjes-row .roundel {
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd23f 45%, #9a6a10 100%);
+  color: #2a1d05;
+  border-color: #fff3b0;
+  box-shadow: 0 0 12px rgba(255, 210, 63, 0.9);
+}
+
+/* Gold rain while Kersjes leads. */
+.gold-rain {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.gold-piece {
+  position: absolute;
+  top: -20px;
+  background: linear-gradient(135deg, #fff6c8, #ffd23f 50%, #b8860b);
+  box-shadow: 0 0 6px rgba(255, 210, 63, 0.8);
+  animation-name: kersjes-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  opacity: 0.9;
+}
+
+.gold-piece.shape-0 { border-radius: 50%; }
+.gold-piece.shape-1 { border-radius: 2px; }
+.gold-piece.shape-2 { clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
+@keyframes kersjes-shine {
+  0% { background-position: -150% 0; }
+  100% { background-position: 250% 0; }
+}
+
+@keyframes kersjes-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.3) rotate(180deg); }
+}
+
+@keyframes kersjes-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes kersjes-crown {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+
+@keyframes kersjes-row-bg {
+  0%, 100% { background-color: #2a1d05; }
+  50% { background-color: #4a3308; }
+}
+
+@keyframes kersjes-sweep {
+  0% { background-position: 150% 0; }
+  100% { background-position: -150% 0; }
+}
+
+@keyframes kersjes-fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(110vh) rotate(720deg); }
+}
+
+@media (max-width: 800px) {
+  .kersjes-crown { font-size: 1.5rem; }
+  .kersjes-name { font-size: 1.6rem; }
+  .kersjes-title { font-size: 0.6rem; letter-spacing: 0.2em; }
+}
+
+/* Respect people who asked their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .kersjes,
+  .kersjes-crown,
+  .kersjes-name,
+  .kersjes-sparkle,
+  tr.kersjes-row {
+    animation: none;
+  }
+  .gold-rain { display: none; }
+}

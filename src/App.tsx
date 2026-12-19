@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import "./App.css";
+import { DriverLabel, GoldRain } from "./Kersjes";
+import { isKersjes, kersjesRowClass } from "./kersjesName";
 
 // ==========================================
 // CONFIGURATION CONSTANTS
@@ -334,13 +336,13 @@ const ChampionshipTable = ({
       driver.fastestLaps > 0 && driver.fastestLaps === maxFastestLaps;
 
       return (
-        <tr key={driver.name}>
+        <tr key={driver.name} className={kersjesRowClass(driver.name)}>
         <td className={`pos ${posClass}`}>
         <span className="roundel">{pos}</span>
         </td>
         <td>
         <div className="driver-name">
-        {driver.name}
+        <DriverLabel name={driver.name} />
         <PositionChangeIndicator delta={positionChanges.get(driver.name)} />
         </div>
         <div className="driver-meta">
@@ -402,10 +404,10 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   </thead>
   <tbody>
   {race.results.map((slot, idx) => (
-    <tr key={idx} className={slot.isDNF ? "dnf" : ""}>
+    <tr key={idx} className={`${slot.isDNF ? "dnf" : ""} ${kersjesRowClass(slot.driverName)}`}>
     <td className="pos"><span className="roundel">{slot.position}</span></td>
     <td>
-    <div className="driver-name">{slot.driverName}</div>
+    <div className="driver-name"><DriverLabel name={slot.driverName} /></div>
     <div className="vehicle">{slot.vehicle}</div>
     <div className="driver-meta race-meta">
     <span className={slot.isFastestQual ? "fastest-time" : ""}>
@@ -457,12 +459,12 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
       const pos = idx + 1;
       const posClass = pos === 1 ? "p1" : pos === 2 ? "p2" : pos === 3 ? "p3" : "";
       return (
-        <tr key={record.driver}>
+        <tr key={record.driver} className={kersjesRowClass(record.driver)}>
         <td className={`pos ${posClass}`}>
         <span className="roundel">{pos}</span>
         </td>
         <td>
-        <div className="driver-name">{record.driver}</div>
+        <div className="driver-name"><DriverLabel name={record.driver} /></div>
         <div className="vehicle">{record.vehicle}</div>
         </td>
         <td className="text-center time fastest-time">
@@ -603,6 +605,7 @@ export default function App() {
 
   return (
     <div className="app-container">
+    {isKersjes(championship[0]?.name) && <GoldRain />}
     {error && <div className="error-banner">{error}</div>}
 
     {/* Header Navigation & Filters Bar */}
