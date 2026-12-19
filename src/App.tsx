@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import "./App.css";
 import { DriverLabel, KersjesCelebration } from "./Kersjes";
 import { isKersjes, kersjesRowClass } from "./kersjesName";
+import { MusicToggle } from "./MusicToggle";
 
 // ==========================================
 // CONFIGURATION CONSTANTS
@@ -612,6 +613,7 @@ export default function App() {
   return (
     <div className="app-container">
     {isKersjes(championship[0]?.name) && <KersjesCelebration />}
+    <MusicToggle fanfare={isKersjes(championship[0]?.name)} />
     {error && <div className="error-banner">{error}</div>}
 
     <header className="hero">
