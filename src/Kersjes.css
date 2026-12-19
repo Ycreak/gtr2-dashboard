@@ -28,30 +28,41 @@
 .kersjes-name-wrap {
   position: relative;
   display: inline-block;
+  /* Dark outline built from shadows. It sits on the wrapper because a filter on
+     the gradient text itself makes Chrome drop the gold fill. */
+  filter:
+    drop-shadow(2px 0 0 #120a00)
+    drop-shadow(-2px 0 0 #120a00)
+    drop-shadow(0 2px 0 #120a00)
+    drop-shadow(0 -2px 0 #120a00)
+    drop-shadow(3px 3px 0 #120a00)
+    drop-shadow(0 0 10px rgba(255, 200, 50, 0.5));
 }
 
 .kersjes-name {
   display: inline-block;
-  font-family: 'Bungee Shade', 'Bungee', 'Chivo', sans-serif;
+  /* Solid arcade letters (no hollow shading) so the gold reads clearly. */
+  font-family: 'Bungee', 'Chivo', sans-serif;
   font-weight: 400;
   font-size: clamp(1.9rem, 3.2vw, 2.8rem);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   line-height: 1.05;
   background: linear-gradient(
     100deg,
-    #7a4a0a 0%,
-    #f7d774 22%,
-    #fffbe0 38%,
-    #ffd23f 52%,
-    #b8860b 72%,
-    #fff3b0 86%,
-    #7a4a0a 100%
+    #ffcf3a 0%,
+    #ffe98a 25%,
+    #ffffff 40%,
+    #ffe98a 55%,
+    #ffc21a 75%,
+    #fff4c0 88%,
+    #ffcf3a 100%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 6px rgba(255, 200, 50, 0.75)) drop-shadow(0 2px 0 #3a2400);
+  /* The row's inherited text-shadow would be painted over the gold fill. */
+  text-shadow: none;
   animation: kersjes-shine 1.3s linear infinite;
 }
 
@@ -60,8 +71,8 @@
   font-family: 'Bungee', 'Bebas Neue', sans-serif;
   font-size: 0.7rem;
   letter-spacing: 0.35em;
-  color: #ffd23f;
-  text-shadow: 0 0 8px rgba(255, 200, 50, 0.7);
+  color: #ffe98a;
+  text-shadow: 1px 1px 0 #000, 0 0 8px rgba(255, 200, 50, 0.7);
 }
 
 .kersjes-sparkle {
@@ -74,7 +85,7 @@
 
 /* The whole row turns into a gold podium. */
 tr.kersjes-row {
-  background-color: #2a1d05 !important;
+  background-color: #160f02 !important;
   background-image: linear-gradient(
     100deg,
     transparent 0%,
@@ -210,8 +221,8 @@ tr.kersjes-row .roundel {
 }
 
 @keyframes kersjes-row-bg {
-  0%, 100% { background-color: #2a1d05; }
-  50% { background-color: #4a3308; }
+  0%, 100% { background-color: #160f02; }
+  50% { background-color: #2e2006; }
 }
 
 @keyframes kersjes-sweep {
