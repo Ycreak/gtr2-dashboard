@@ -74,6 +74,11 @@ table {
   border-collapse: collapse;
 }
 
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 th {
   background-color: #111318;
   color: var(--text-muted);
@@ -101,6 +106,21 @@ tr:nth-child(even) {
   width: 50px;
 }
 
+.change-indicator {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.change-indicator svg {
+  display: block;
+  width: 0.65em;
+  height: 0.65em;
+}
+
+.change-indicator.up { color: #22c55e; }
+.change-indicator.down { color: #ef4444; }
+
 .p1 { color: var(--accent-gold); }
 .p2 { color: var(--accent-silver); }
 .p3 { color: var(--accent-bronze); }
@@ -116,9 +136,16 @@ tr:nth-child(even) {
 .text-center { text-align: center; }
 
 .driver-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 1.1rem;
   letter-spacing: 0.5px;
   color: #e5e7eb; /* Slightly lighter grey for readable driver names */
+}
+
+.driver-meta {
+  display: none;
 }
 
 .vehicle {
@@ -158,4 +185,70 @@ tr:nth-child(even) {
   color: var(--accent-gold) !important;
   font-weight: 900 !important;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.3); /* Adds a soft glow to make the gold pop against grey */
+}
+
+/* Portrait and other narrow screens */
+@media (max-width: 800px) {
+  .app-container {
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+
+  .header {
+    padding: 1rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .header h1 {
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+  }
+
+  th, td {
+    padding: 0.65rem 0.5rem;
+  }
+
+  .pos {
+    width: 36px;
+    font-size: 1rem;
+  }
+
+  .points-total {
+    font-size: 1.15rem;
+  }
+
+  .driver-name {
+    font-size: 1rem;
+    letter-spacing: 0.2px;
+  }
+
+  /* Secondary stats move under the driver name instead of squeezing the table */
+  .stat-col {
+    display: none;
+  }
+
+  .driver-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .driver-meta.race-meta {
+    font-size: 0.8rem;
+  }
+
+  .race-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sub-header {
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+  }
 }

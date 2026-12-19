@@ -170,7 +170,115 @@ const parseTsv = (text: string): RawRace[] => {
   return races;
 };
 
+// --- Championship Processing ---
+
+const processRace = (race: RawRace): ProcessedRace => {
+  const qualTimesMs = race.standings
+  .map((s) => raceTimeToMs(s.qualtime))
+  .filter((ms) => ms < Infinity);
+  const minQualTimeMs = qualTimesMs.length > 0 ? Math.min(...qualTimesMs) : Infinity;
+
+  const bestLapTimesMs = race.standings
+  .map((s) => raceTimeToMs(s.bestlap))
+  .filter((ms) => ms < Infinity);
+  const minBestLapTimeMs = bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
+
+  // Finishers in position order, then anyone who did not finish.
+  const standings = [...race.standings].sort(
+    (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
+  );
+
+  const results: ProcessedResult[] = standings.map((slot) => {
+    const driverName = slot.driver || "Unknown";
+    const vehicle = slot.vehicle || "Unknown";
+    const position = slot.position;
+
+    const slotQualMs = raceTimeToMs(slot.qualtime);
+    const isFastestQual = slotQualMs === minQualTimeMs && minQualTimeMs !== Infinity;
+
+    const slotBestLapMs = raceTimeToMs(slot.bestlap);
+    const isFastestLap = slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
+
+    let ptsEarned = 0;
+    if (position !== null && position <= POINTS_SYSTEM.length) {
+      ptsEarned += POINTS_SYSTEM[position - 1];
+    }
+    if (isFastestQual) ptsEarned += BONUS_POINTS_POLE;
+    if (isFastestLap) ptsEarned += BONUS_POINTS_FASTEST_LAP;
+
+    return {
+      ...slot,
+      driverName,
+      vehicle,
+      isDNF: position === null,
+      position: position ?? "-",
+      ptsEarned,
+      isFastestQual,
+      isFastestLap,
+    };
+  });
+
+  return {
+    date: race.date,
+    trackName: race.track || "Unknown Track",
+    results,
+  };
+};
+
+const computeChampionship = (processedRaces: ProcessedRace[]): DriverStats[] => {
+  const driversMap: Record<string, DriverStats> = {};
+
+  processedRaces.forEach((race) => {
+    race.results.forEach((result) => {
+      const driver =
+      driversMap[result.driverName] ??
+      {
+        name: result.driverName,
+        vehicle: result.vehicle || "Unknown",
+        points: 0,
+        wins: 0,
+        races: 0,
+        bestQuals: 0,
+        fastestLaps: 0,
+      };
+      driversMap[result.driverName] = driver;
+
+      driver.races += 1;
+      driver.vehicle = result.vehicle || "Unknown";
+      driver.points += result.ptsEarned;
+      if (result.position === 1) driver.wins += 1;
+      if (result.isFastestQual) driver.bestQuals += 1;
+      if (result.isFastestLap) driver.fastestLaps += 1;
+    });
+  });
+
+  return Object.values(driversMap).sort(
+    (a, b) => b.points - a.points || b.wins - a.wins
+  );
+};
+
 // --- Components ---
+
+const PositionChangeIndicator = ({ delta }: { delta: number | null | undefined }) => {
+  if (!delta) return null;
+
+  const places = Math.abs(delta);
+  const label = `${places} place${places === 1 ? "" : "s"}`;
+
+  return (
+    <span
+    className={`change-indicator ${delta > 0 ? "up" : "down"}`}
+    title={delta > 0 ? `Gained ${label}` : `Lost ${label}`}
+    >
+    <svg viewBox="0 0 10 10" aria-hidden="true">
+    <path
+    d={delta > 0 ? "M5 0.5 L9.5 9.5 L0.5 9.5 Z" : "M5 9.5 L0.5 0.5 L9.5 0.5 Z"}
+    fill="currentColor"
+    />
+    </svg>
+    </span>
+  );
+};
 
 interface ChampionshipTableProps {
   championship: DriverStats[];
@@ -179,6 +287,7 @@ interface ChampionshipTableProps {
   maxBestQuals: number;
   maxFastestLaps: number;
   selectedDate: string;
+  positionChanges: ReadonlyMap<string, number | null>;
 }
 
 const ChampionshipTable = ({
@@ -188,6 +297,7 @@ const ChampionshipTable = ({
   maxBestQuals,
   maxFastestLaps,
   selectedDate,
+  positionChanges,
 }: ChampionshipTableProps) => (
   <div className="card">
   <div className="header">
@@ -200,15 +310,16 @@ const ChampionshipTable = ({
     {raceCount} Race{raceCount !== 1 ? "s" : ""}
     </div>
     </div>
+    <div className="table-wrap">
     <table>
     <thead>
     <tr>
     <th className="pos">Pos</th>
     <th>Driver</th>
-    <th className="text-center">Races</th>
-    <th className="text-center">Wins</th>
-    <th className="text-center">Poles</th>
-    <th className="text-center">Fastest Laps</th>
+    <th className="text-center stat-col">Races</th>
+    <th className="text-center stat-col">Wins</th>
+    <th className="text-center stat-col">Poles</th>
+    <th className="text-center stat-col">Fastest Laps</th>
     <th className="points-total">PTS</th>
     </tr>
     </thead>
@@ -226,16 +337,27 @@ const ChampionshipTable = ({
         <tr key={driver.name}>
         <td className={`pos ${posClass}`}>{pos}</td>
         <td>
-        <div className="driver-name">{driver.name}</div>
+        <div className="driver-name">
+        {driver.name}
+        <PositionChangeIndicator delta={positionChanges.get(driver.name)} />
+        </div>
+        <div className="driver-meta">
+        <span>{driver.races} races</span>
+        <span className={isTopWins ? "fastest-time" : ""}>{driver.wins} wins</span>
+        <span className={isTopQuals ? "fastest-time" : ""}>{driver.bestQuals} poles</span>
+        <span className={isTopFastestLaps ? "fastest-time" : ""}>
+        {driver.fastestLaps} fastest laps
+        </span>
+        </div>
         </td>
-        <td className="text-center">{driver.races}</td>
-        <td className={`text-center ${isTopWins ? "fastest-time" : ""}`}>
+        <td className="text-center stat-col">{driver.races}</td>
+        <td className={`text-center stat-col ${isTopWins ? "fastest-time" : ""}`}>
         {driver.wins}
         </td>
-        <td className={`text-center ${isTopQuals ? "fastest-time" : ""}`}>
+        <td className={`text-center stat-col ${isTopQuals ? "fastest-time" : ""}`}>
         {driver.bestQuals}
         </td>
-        <td className={`text-center ${isTopFastestLaps ? "fastest-time" : ""}`}>
+        <td className={`text-center stat-col ${isTopFastestLaps ? "fastest-time" : ""}`}>
         {driver.fastestLaps}
         </td>
         <td className="points-total">{driver.points}</td>
@@ -244,6 +366,7 @@ const ChampionshipTable = ({
     })}
     </tbody>
     </table>
+    </div>
     </div>
 );
 
@@ -258,13 +381,14 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   <span>Race {index + 1}: {race.trackName}</span>
   {race.date && <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{race.date}</span>}
   </div>
+  <div className="table-wrap">
   <table>
   <thead>
   <tr>
   <th className="pos">Pos</th>
   <th>Driver</th>
-  <th>Qual Time</th>
-  <th>Fastest Lap</th>
+  <th className="stat-col">Qual Time</th>
+  <th className="stat-col">Fastest Lap</th>
   <th className="text-center">PTS</th>
   </tr>
   </thead>
@@ -275,11 +399,19 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     <td>
     <div className="driver-name">{slot.driverName}</div>
     <div className="vehicle">{slot.vehicle}</div>
+    <div className="driver-meta race-meta">
+    <span className={slot.isFastestQual ? "fastest-time" : ""}>
+    Qual {slot.qualtime || "-"}
+    </span>
+    <span className={slot.isFastestLap ? "fastest-time" : ""}>
+    Lap {slot.bestlap || "-"}
+    </span>
+    </div>
     </td>
-    <td className={slot.isFastestQual ? "fastest-time" : ""}>
+    <td className={`stat-col ${slot.isFastestQual ? "fastest-time" : ""}`}>
     {slot.qualtime || "-"}
     </td>
-    <td className={slot.isFastestLap ? "fastest-time" : ""}>
+    <td className={`stat-col ${slot.isFastestLap ? "fastest-time" : ""}`}>
     {slot.bestlap || "-"}
     </td>
     <td className="text-center points-earned">
@@ -289,6 +421,7 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   ))}
   </tbody>
   </table>
+  </div>
   </div>
 );
 
@@ -301,6 +434,7 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
   {trackLeaderboards.map((lb) => (
     <div key={lb.trackName} className="card">
     <div className="sub-header">🏁 {lb.trackName}</div>
+    <div className="table-wrap">
     <table>
     <thead>
     <tr>
@@ -332,6 +466,7 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
     })}
     </tbody>
     </table>
+    </div>
     </div>
   ))}
   </div>
@@ -377,95 +512,47 @@ export default function App() {
   }, [races, selectedDate]);
 
   // Process overall championship & race history
-  const { championship, processedRaces, maxWins, maxBestQuals, maxFastestLaps } =
-  useMemo(() => {
-    const driversMap: Record<string, DriverStats> = {};
-    const pRaces: ProcessedRace[] = [];
+  const {
+    championship,
+    processedRaces,
+    maxWins,
+    maxBestQuals,
+    maxFastestLaps,
+    positionChanges,
+  } = useMemo(() => {
+    const pRaces = filteredRaces.map(processRace);
+    const champList = computeChampionship(pRaces);
 
-    filteredRaces.forEach((race) => {
-      const qualTimesMs = race.standings.map((s) => raceTimeToMs(s.qualtime)).filter((ms) => ms < Infinity);
-      const minQualTimeMs = qualTimesMs.length > 0 ? Math.min(...qualTimesMs) : Infinity;
-
-      const bestLapTimesMs = race.standings.map((s) => raceTimeToMs(s.bestlap)).filter((ms) => ms < Infinity);
-      const minBestLapTimeMs = bestLapTimesMs.length > 0 ? Math.min(...bestLapTimesMs) : Infinity;
-
-      // Finishers in position order, then anyone who did not finish.
-      const standings = [...race.standings].sort(
-        (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
-      );
-
-      const raceResults: ProcessedResult[] = [];
-
-      standings.forEach((slot) => {
-        const driverName = slot.driver || "Unknown";
-        const vehicle = slot.vehicle || "Unknown";
-        const isDNF = slot.position === null;
-        const position = slot.position;
-
-        const slotQualMs = raceTimeToMs(slot.qualtime);
-        const isFastestQual = slotQualMs === minQualTimeMs && minQualTimeMs !== Infinity;
-
-        const slotBestLapMs = raceTimeToMs(slot.bestlap);
-        const isFastestLap = slotBestLapMs === minBestLapTimeMs && minBestLapTimeMs !== Infinity;
-
-        if (!driversMap[driverName]) {
-          driversMap[driverName] = {
-            name: driverName,
-            vehicle,
-            points: 0,
-            wins: 0,
-            races: 0,
-            bestQuals: 0,
-            fastestLaps: 0,
-          };
-        }
-
-        driversMap[driverName].races += 1;
-        driversMap[driverName].vehicle = vehicle;
-
-        if (isFastestQual) driversMap[driverName].bestQuals += 1;
-        if (isFastestLap) driversMap[driverName].fastestLaps += 1;
-
-        let ptsEarned = 0;
-        if (position !== null) {
-          if (position <= POINTS_SYSTEM.length) ptsEarned += POINTS_SYSTEM[position - 1];
-          if (position === 1) driversMap[driverName].wins += 1;
-        }
-
-        if (isFastestQual) ptsEarned += BONUS_POINTS_POLE;
-        if (isFastestLap) ptsEarned += BONUS_POINTS_FASTEST_LAP;
-
-        driversMap[driverName].points += ptsEarned;
-
-        raceResults.push({
-          ...slot,
-          driverName,
-          vehicle,
-          isDNF,
-          position: slot.position ?? "-",
-          ptsEarned,
-          isFastestQual,
-          isFastestLap,
-        });
-      });
-
-        pRaces.push({
-          date: race.date,
-          trackName: race.track || "Unknown Track",
-                    results: raceResults,
-        });
-    });
-
-    const champList = Object.values(driversMap).sort(
-      (a, b) => b.points - a.points || b.wins - a.wins
+    // The baseline is the table as it looked before the latest result: the
+    // overall view (spanning several events) compares against the end of the
+    // previous event, while an event view compares against the previous race
+    // of that event, so double-headers still show their per-race movement.
+    const latestDate = filteredRaces[filteredRaces.length - 1]?.date;
+    const eventCount = new Set(filteredRaces.map((race) => race.date)).size;
+    const baselineRaces =
+      eventCount > 1
+        ? filteredRaces.filter((race) => race.date !== latestDate)
+        : filteredRaces.slice(0, -1);
+    const baseline = computeChampionship(baselineRaces.map(processRace));
+    const previousPositions = new Map<string, number>(
+      baseline.map((driver, idx): [string, number] => [driver.name, idx + 1])
     );
+    const changes = new Map<string, number | null>();
+    champList.forEach((driver, idx) => {
+      const previousPos = previousPositions.get(driver.name);
+      changes.set(
+        driver.name,
+        previousPos === undefined ? null : previousPos - (idx + 1)
+      );
+    });
 
     return {
       championship: champList,
       processedRaces: pRaces,
       maxWins: Math.max(0, ...champList.map((d) => d.wins)),
-          maxBestQuals: Math.max(0, ...champList.map((d) => d.bestQuals)),
-          maxFastestLaps: Math.max(0, ...champList.map((d) => d.fastestLaps)),
+      maxBestQuals: Math.max(0, ...champList.map((d) => d.bestQuals)),
+      maxFastestLaps: Math.max(0, ...champList.map((d) => d.fastestLaps)),
+      positionChanges: changes,
     };
   }, [filteredRaces]);
 
@@ -512,7 +599,7 @@ export default function App() {
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "10px" }}>
 
     {/* Navigation Tabs */}
-    <div style={{ display: "flex", gap: "10px" }}>
+    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
     <button
     onClick={() => setActiveTab("championship")}
     style={{
@@ -545,7 +632,7 @@ export default function App() {
 
     {/* Date Filter Dropdown (Only visible on Championship Tab) */}
     {activeTab === "championship" && (
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
       <label htmlFor="date-filter" style={{ fontWeight: "bold", textTransform: "uppercase", fontSize: "0.85rem", color: "var(--text-muted)" }}>
       Filter by Date:
       </label>
@@ -585,6 +672,7 @@ export default function App() {
       maxBestQuals={maxBestQuals}
       maxFastestLaps={maxFastestLaps}
       selectedDate={selectedDate}
+      positionChanges={positionChanges}
       />
 
       <h2 className="section-title">Race History</h2>
