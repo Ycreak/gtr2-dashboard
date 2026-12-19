@@ -40,10 +40,12 @@ body {
   gap: 2rem;
 }
 
-.app-container::before {
+body::before {
   content: "";
-  height: 10px;
-  margin: 0 -2rem;
+  display: block;
+  /* The 16px tile holds two 8px checker rows, so this height shows both rows whole. */
+  height: 16px;
+  margin-bottom: 2rem;
   background: repeating-conic-gradient(
     var(--text-main) 0% 25%,
     #0c0a06 0% 50%
@@ -388,6 +390,12 @@ td.pos {
   color: var(--text-muted);
 }
 
+.track-flag {
+  margin-left: 0.35rem;
+  font-size: 0.9em;
+  vertical-align: 0.05em;
+}
+
 .sub-header {
   background-color: #0e0c08;
   background-image: repeating-linear-gradient(
@@ -441,9 +449,9 @@ td.pos {
     gap: 1rem;
   }
 
-  .app-container::before {
-    margin: 0 -0.75rem;
-    height: 8px;
+  body::before {
+    height: 12px;
+    margin-bottom: 1rem;
     background-size: 12px 12px;
   }
 

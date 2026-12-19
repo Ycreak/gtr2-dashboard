@@ -257,6 +257,40 @@ const computeChampionship = (processedRaces: ProcessedRace[]): DriverStats[] => 
   );
 };
 
+// --- Track Flags ---
+
+// Track names in the TSV carry layout suffixes (Magny-Cours-Club, Zandvoort07),
+// so match on a stable part of the name instead of the full string.
+const TRACK_FLAGS: Array<{ match: string; flag: string; country: string }> = [
+  { match: "magny-cours", flag: "🇫🇷", country: "France" },
+  { match: "anderstorp", flag: "🇸🇪", country: "Sweden" },
+  { match: "donington", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", country: "England" },
+  { match: "glencehill", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", country: "Scotland" },
+  { match: "lagunaseca", flag: "🇺🇸", country: "United States" },
+  { match: "monza", flag: "🇮🇹", country: "Italy" },
+  { match: "oesterreich", flag: "🇦🇹", country: "Austria" },
+  { match: "spa", flag: "🇧🇪", country: "Belgium" },
+  { match: "zandvoort", flag: "🇳🇱", country: "Netherlands" },
+];
+
+const TrackFlag = ({ trackName }: { trackName: string }) => {
+  const track = TRACK_FLAGS.find(({ match }) =>
+    trackName.toLowerCase().includes(match)
+  );
+  if (!track) return null;
+
+  return (
+    <span
+    className="track-flag"
+    role="img"
+    aria-label={track.country}
+    title={track.country}
+    >
+    {track.flag}
+    </span>
+  );
+};
+
 // --- Components ---
 
 const PositionChangeIndicator = ({ delta }: { delta: number | null | undefined }) => {
@@ -386,7 +420,9 @@ interface RaceCardProps {
 const RaceCard = ({ race, index }: RaceCardProps) => (
   <div className="card">
   <div className="sub-header race-header">
-  <span>Race {index + 1}: {race.trackName}</span>
+  <span>
+  Race {index + 1}: {race.trackName}<TrackFlag trackName={race.trackName} />
+  </span>
   {race.date && <span className="race-date">{race.date}</span>}
   </div>
   <div className="table-wrap">
@@ -441,7 +477,9 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
   <div className="race-grid">
   {trackLeaderboards.map((lb) => (
     <div key={lb.trackName} className="card">
-    <div className="sub-header">{lb.trackName}</div>
+    <div className="sub-header">
+    {lb.trackName}<TrackFlag trackName={lb.trackName} />
+    </div>
     <div className="table-wrap">
     <table>
     <thead>
