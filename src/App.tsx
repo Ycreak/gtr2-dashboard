@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import "./App.css";
-import { DriverLabel, GoldRain } from "./Kersjes";
+import { DriverLabel, KersjesCelebration } from "./Kersjes";
 import { isKersjes, kersjesRowClass } from "./kersjesName";
 
 // ==========================================
@@ -370,7 +370,7 @@ const ChampionshipTable = ({
         <td className={`text-center stat-col ${isTopFastestLaps ? "fastest-time" : ""}`}>
         {driver.fastestLaps}
         </td>
-        <td className="points-total">{driver.points}</td>
+        <td className="points-total"><span className="pts">{driver.points}</span></td>
         </tr>
       );
     })}
@@ -405,7 +405,13 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   <tbody>
   {race.results.map((slot, idx) => (
     <tr key={idx} className={`${slot.isDNF ? "dnf" : ""} ${kersjesRowClass(slot.driverName)}`}>
-    <td className="pos"><span className="roundel">{slot.position}</span></td>
+    <td className={`pos ${slot.position === 1 ? "p1" : slot.position === 2 ? "p2" : slot.position === 3 ? "p3" : ""}`}>
+    {slot.isDNF ? (
+      <span className="dnf-box">DID NOT<br />FINISH</span>
+    ) : (
+      <span className="roundel">{slot.position}</span>
+    )}
+    </td>
     <td>
     <div className="driver-name"><DriverLabel name={slot.driverName} /></div>
     <div className="vehicle">{slot.vehicle}</div>
@@ -425,7 +431,7 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     {slot.bestlap || "-"}
     </td>
     <td className="text-center points-earned">
-    {slot.ptsEarned > 0 ? `+${slot.ptsEarned}` : "0"}
+    <span className="pts">{slot.ptsEarned > 0 ? `+${slot.ptsEarned}` : "0"}</span>
     </td>
     </tr>
   ))}
@@ -605,8 +611,13 @@ export default function App() {
 
   return (
     <div className="app-container">
-    {isKersjes(championship[0]?.name) && <GoldRain />}
+    {isKersjes(championship[0]?.name) && <KersjesCelebration />}
     {error && <div className="error-banner">{error}</div>}
+
+    <header className="hero">
+    <div className="hero-title">GTR2 PARTY</div>
+    <div className="hero-sub">Scoreboard</div>
+    </header>
 
     {/* Header Navigation & Filters Bar */}
     <div className="top-bar">

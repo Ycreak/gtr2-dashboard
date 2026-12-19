@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Bungee&display=swap');
-
 /* ==========================================
    KERSJES MODE
    ========================================== */
@@ -90,6 +88,7 @@ tr.kersjes-row {
 }
 
 tr.kersjes-row td {
+  background: transparent !important;
   padding-top: 1.2rem;
   padding-bottom: 1.2rem;
   border-top: 2px solid #e0b030;
@@ -106,12 +105,18 @@ tr.kersjes-row td:last-child {
   border-right: 2px solid #e0b030;
 }
 
-tr.kersjes-row .points-total,
-tr.kersjes-row .points-earned,
-tr.kersjes-row .time {
+tr.kersjes-row .time,
+tr.kersjes-row .stat-col {
   color: #ffd23f;
-  font-size: 1.35em;
   text-shadow: 0 0 8px rgba(255, 200, 50, 0.6);
+}
+
+tr.kersjes-row .pts {
+  font-size: 2.8rem !important;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffd23f 50%, #b8860b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 8px rgba(255, 210, 63, 0.8));
 }
 
 tr.kersjes-row .roundel {
@@ -121,8 +126,8 @@ tr.kersjes-row .roundel {
   box-shadow: 0 0 12px rgba(255, 210, 63, 0.9);
 }
 
-/* Gold rain while Kersjes leads. */
-.gold-rain {
+/* Full-screen party while Kersjes leads. */
+.kersjes-party {
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -144,6 +149,45 @@ tr.kersjes-row .roundel {
 .gold-piece.shape-0 { border-radius: 50%; }
 .gold-piece.shape-1 { border-radius: 2px; }
 .gold-piece.shape-2 { clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
+.glitter {
+  position: absolute;
+  background: #fffbe0;
+  box-shadow: 0 0 4px #ffd93b, 0 0 8px #ffffff;
+  animation: glitter-twinkle 1.6s steps(4) infinite;
+}
+
+/* Pixel fireworks: each spark flies out along its own angle, then fades. */
+.firework {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.firework .spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--fw-color);
+  box-shadow: 0 0 6px var(--fw-color), 0 0 12px var(--fw-color);
+  opacity: 0;
+  animation: firework-spark 2.8s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+  animation-delay: var(--fw-delay);
+}
+
+@keyframes firework-spark {
+  0% { opacity: 1; transform: rotate(var(--fw-angle)) translateY(0) scale(1.4); }
+  55% { opacity: 1; }
+  75% { opacity: 0.6; transform: rotate(var(--fw-angle)) translateY(calc(var(--fw-size) * -1)) scale(0.8); }
+  100% { opacity: 0; transform: rotate(var(--fw-angle)) translateY(calc(var(--fw-size) * -1.1 + 30px)) scale(0.3); }
+}
+
+@keyframes glitter-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.6); }
+}
 
 @keyframes kersjes-shine {
   0% { background-position: -150% 0; }
@@ -195,5 +239,5 @@ tr.kersjes-row .roundel {
   tr.kersjes-row {
     animation: none;
   }
-  .gold-rain { display: none; }
+  .kersjes-party { display: none; }
 }

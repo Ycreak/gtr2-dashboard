@@ -1,34 +1,71 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chivo:wght@400;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap');
+/* ==========================================
+   GTR2 PARTY — 90s TV broadcast / pixel poster theme
+   ========================================== */
 
 :root {
-  --bg-color: #131009;
-  --panel-bg: #1e1a12;
-  --line: #3b3323;
-  --line-soft: #2b251a;
-  --text-main: #f2e6cc;
-  --text-muted: #a89a7e;
-  --accent-red: #d4472e;
-  --accent-orange: #d97a2b;
-  --accent-gold: #e0b54a;
-  --accent-silver: #cfc6b4;
-  --accent-bronze: #b9773f;
-  --accent-blue: #7fb4c6;
-  --up-green: #67c06a;
-  --down-red: #e0594a;
+  --sky-1: #3f8fe0;
+  --sky-2: #69aef0;
+  --sky-3: #9ccbf7;
+  --sky-4: #d7ecff;
+  --grass: #4f8a2b;
+  --asphalt: #3b3d42;
+  --ink: #0a0a0f;
+  --panel: rgba(12, 14, 22, 0.92);
+  --panel-row: rgba(24, 27, 38, 0.95);
+  --panel-row-alt: rgba(32, 36, 50, 0.95);
+  --text-main: #ffffff;
+  --text-muted: #9fb3cc;
+  --poster-blue: #2a8be6;
+  --poster-red: #e8453c;
+  --poster-yellow: #ffd93b;
+  --lime: #7cff2e;
+  --orange: #ff7a1a;
+  --accent-gold: #ffd93b;
+  --up-green: #7cff2e;
+  --down-red: #ff4a3d;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-digits: 'VT323', monospace;
+  --font-comic: 'Bangers', 'Impact', sans-serif;
+  --font-poster: 'DM Serif Display', Georgia, serif;
+}
+
+html {
+  background: var(--sky-1);
 }
 
 body {
-  background-color: var(--bg-color);
-  background-image: radial-gradient(
-    circle at 50% -10%,
-    rgba(217, 122, 43, 0.12),
-    transparent 45%
-  );
-  color: var(--text-main);
-  font-family: 'Chivo', sans-serif;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+  color: var(--text-main);
+  font-family: var(--font-comic);
+  /* Stepped, banded sky like an old 16-bit backdrop, fading into grass and asphalt. */
+  background:
+    linear-gradient(
+      180deg,
+      var(--sky-1) 0 14%,
+      var(--sky-2) 14% 28%,
+      var(--sky-3) 28% 42%,
+      var(--sky-4) 42% 52%,
+      var(--grass) 52% 60%,
+      var(--asphalt) 60% 100%
+    ) fixed;
   -webkit-font-smoothing: antialiased;
+}
+
+/* CRT scanlines over everything. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.12) 0 1px,
+    transparent 1px 3px
+  );
 }
 
 .app-container {
@@ -40,25 +77,70 @@ body {
   gap: 2rem;
 }
 
+/* Red/white kerb along the top of the page. */
 .app-container::before {
   content: "";
-  height: 10px;
+  height: 14px;
   margin: 0 -2rem;
-  background: repeating-conic-gradient(
-    var(--text-main) 0% 25%,
-    #0c0a06 0% 50%
-  ) 0 0 / 16px 16px;
-  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--poster-red) 0 28px,
+    #ffffff 28px 56px
+  );
+  border-bottom: 4px solid var(--ink);
 }
 
 .error-banner {
-  background-color: var(--accent-red);
-  color: var(--text-main);
+  background-color: var(--poster-red);
+  color: #fff;
   padding: 1rem;
-  border: 2px solid #f0a08f;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
   text-align: center;
-  font-weight: 700;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+/* --- Poster title --- */
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.hero-title {
+  font-family: var(--font-comic);
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.9;
   letter-spacing: 0.02em;
+  color: var(--poster-yellow);
+  /* Halftone dots inside the letters, like the party posters. */
+  background:
+    radial-gradient(circle, rgba(255, 150, 0, 0.55) 1.2px, transparent 1.6px) 0 0 / 6px 6px,
+    var(--poster-yellow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 3px var(--ink);
+  filter: drop-shadow(6px 6px 0 var(--ink));
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+
+.hero-sub {
+  font-family: var(--font-poster);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1;
+  color: var(--poster-blue);
+  text-shadow: 2px 2px 0 var(--poster-red);
+  display: inline-block;
+  transform: scaleY(1.25);
+  transform-origin: bottom;
 }
 
 /* --- Navigation --- */
@@ -74,38 +156,53 @@ body {
 .nav-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
+/* Chunky arcade buttons with a hard pixel bevel. */
 .tab {
-  padding: 0.55rem 1.1rem;
-  background-color: transparent;
-  color: var(--text-main);
-  border: 2px solid var(--line);
+  padding: 0.85rem 1rem;
+  background-color: #c9ced8;
+  color: var(--ink);
+  border: 4px solid var(--ink);
   border-radius: 0;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.15rem;
-  letter-spacing: 0.08em;
-  line-height: 1;
+  box-shadow:
+    inset -4px -4px 0 #7d8494,
+    inset 4px 4px 0 #ffffff,
+    4px 4px 0 var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: color 120ms ease, border-color 120ms ease,
-    background-color 120ms ease;
 }
 
 .tab:hover {
-  color: var(--accent-gold);
-  border-color: var(--accent-gold);
+  background-color: var(--poster-yellow);
+  box-shadow:
+    inset -4px -4px 0 #c79a00,
+    inset 4px 4px 0 #fff4b8,
+    4px 4px 0 var(--ink);
+}
+
+.tab:active {
+  transform: translate(4px, 4px);
+  box-shadow: inset -4px -4px 0 #7d8494, inset 4px 4px 0 #ffffff;
 }
 
 .tab.active {
-  background-color: var(--accent-red);
-  border-color: var(--accent-red);
-  color: var(--text-main);
+  background-color: var(--poster-red);
+  color: #ffffff;
+  box-shadow:
+    inset -4px -4px 0 #9c231c,
+    inset 4px 4px 0 #ff8a80,
+    4px 4px 0 var(--ink);
 }
 
-.tab:focus-visible {
-  outline: 2px solid var(--accent-gold);
-  outline-offset: 2px;
+.tab:focus-visible,
+.date-select:focus-visible {
+  outline: 4px dashed var(--poster-yellow);
+  outline-offset: 3px;
 }
 
 .filter-bar {
@@ -113,114 +210,98 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  background: var(--panel);
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 0.5rem 0.75rem;
 }
 
 .date-label {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1rem;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--poster-yellow);
+  text-transform: uppercase;
 }
 
 .date-select {
   appearance: none;
   -webkit-appearance: none;
-  padding: 0.45rem 2rem 0.45rem 0.65rem;
-  background-color: var(--panel-bg);
-  background-image: linear-gradient(
-      45deg,
-      transparent 50%,
-      var(--accent-gold) 50%
-    ),
-    linear-gradient(135deg, var(--accent-gold) 50%, transparent 50%);
+  padding: 0.3rem 2rem 0.3rem 0.6rem;
+  background-color: #000;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--lime) 50%),
+    linear-gradient(135deg, var(--lime) 50%, transparent 50%);
   background-position:
     calc(100% - 1.05rem) calc(50% + 1px),
     calc(100% - 0.7rem) calc(50% + 1px);
   background-size: 0.35rem 0.35rem;
   background-repeat: no-repeat;
-  color: var(--text-main);
-  border: 2px solid var(--line);
+  color: var(--lime);
+  border: 3px solid var(--lime);
   border-radius: 0;
-  font-family: 'Chivo', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-family: var(--font-digits);
+  font-size: 1.35rem;
   cursor: pointer;
 }
 
-.date-select:focus-visible {
-  outline: 2px solid var(--accent-gold);
-  outline-offset: 2px;
-}
-
-/* --- Cards --- */
+/* --- Cards: TV graphics on dark glass --- */
 
 .card {
-  background-color: var(--panel-bg);
-  border: 2px solid var(--line);
+  background-color: var(--panel);
+  border: 4px solid var(--ink);
   border-radius: 0;
-  box-shadow: 6px 6px 0 #0b0906;
+  box-shadow: 8px 8px 0 var(--ink);
   overflow: hidden;
 }
 
 .header {
   position: relative;
-  padding: 1.3rem 1.75rem;
-  background-color: #0e0c08;
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(242, 230, 204, 0.035) 0 8px,
-    transparent 8px 16px
-  );
+  padding: 1.1rem 1.5rem;
+  background: var(--ink);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
-}
-
-.header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--accent-red) 0 33%,
-    var(--accent-gold) 33% 66%,
-    var(--accent-blue) 66% 100%
-  );
+  border-bottom: 4px solid var(--poster-red);
 }
 
 .header h1 {
   margin: 0;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.3rem;
+  font-family: var(--font-comic);
+  font-size: 2.6rem;
   font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--poster-yellow);
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 3px 3px 0 var(--poster-red);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-main);
 }
 
 .badge {
-  background-color: var(--accent-gold);
-  color: #17130b;
-  padding: 0.3rem 0.65rem;
-  border: 2px solid #0e0c08;
+  background-color: var(--lime);
+  color: var(--ink);
+  padding: 0.45rem 0.7rem;
+  border: 3px solid #fff;
   border-radius: 0;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
   text-transform: uppercase;
-  transform: rotate(-1deg);
+  animation: badge-blink 1.2s steps(1) infinite;
+}
+
+@keyframes badge-blink {
+  0%, 100% { background-color: var(--lime); }
+  50% { background-color: #ffffff; }
 }
 
 /* --- Tables --- */
 
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  padding: 0 0.5rem 0.5rem;
 }
 
 .table-wrap {
@@ -229,108 +310,116 @@ table {
 }
 
 th {
-  background-color: #0e0c08;
   color: var(--text-muted);
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-pixel);
   text-transform: uppercase;
-  font-size: 1rem;
+  font-size: 0.55rem;
   font-weight: 400;
-  padding: 0.8rem 1rem;
+  padding: 0.9rem 0.9rem 0.4rem;
   text-align: left;
-  letter-spacing: 0.1em;
-  border-bottom: 1px solid var(--line);
 }
 
 td {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--line-soft);
-  font-weight: 400;
-  color: #bcae94;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--panel-row);
+  font-family: var(--font-comic);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #e6ecf5;
+  border-top: 2px solid #2f3446;
+  border-bottom: 2px solid #05060a;
 }
 
-tr:nth-child(even) {
-  background-color: rgba(242, 230, 204, 0.02);
+tbody tr:nth-child(even) td {
+  background-color: var(--panel-row-alt);
 }
 
-tbody tr:hover {
-  background-color: rgba(224, 181, 74, 0.05);
+tbody tr:hover td {
+  background-color: #2c3550;
 }
 
 .pos {
   text-align: center;
-  width: 62px;
-  font-size: 1.15rem;
+  width: 66px;
 }
 
 td.pos {
-  padding: 0.55rem 0.75rem;
+  padding: 0.4rem 0.6rem;
 }
 
+/* Skewed position plate, like a TV timing graphic. */
 .roundel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  min-width: 2.4rem;
   height: 2rem;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  background-color: rgba(242, 230, 204, 0.03);
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.15rem;
+  padding: 0 0.3rem;
+  background-color: #4a5063;
+  color: #ffffff;
+  border: 2px solid var(--ink);
+  transform: skewX(-12deg);
+  font-family: var(--font-digits);
+  font-size: 1.6rem;
   line-height: 1;
 }
 
-.p1 { color: var(--accent-gold); }
-.p2 { color: var(--accent-silver); }
-.p3 { color: var(--accent-bronze); }
+.p1 .roundel { background-color: var(--poster-red); }
+.p2 .roundel { background-color: var(--poster-blue); }
+.p3 .roundel { background-color: var(--poster-yellow); color: var(--ink); }
 
-.p1 .roundel {
-  background-color: var(--accent-gold);
-  border-color: var(--accent-gold);
-  color: #17130b;
-}
-
-.p2 .roundel {
-  background-color: var(--accent-silver);
-  border-color: var(--accent-silver);
-  color: #17130b;
-}
-
-.p3 .roundel {
-  background-color: var(--accent-bronze);
-  border-color: var(--accent-bronze);
-  color: #17130b;
-}
-
+/* Gains read as a little "LEVEL UP". */
 .change-indicator {
   display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
   line-height: 0;
+  filter: drop-shadow(1px 1px 0 var(--ink));
 }
 
 .change-indicator svg {
   display: block;
-  width: 0.65em;
-  height: 0.65em;
+  width: 0.8em;
+  height: 0.8em;
+  shape-rendering: crispEdges;
 }
 
 .change-indicator.up { color: var(--up-green); }
 .change-indicator.down { color: var(--down-red); }
 
-.points-total {
-  color: var(--accent-orange);
+.change-indicator.up::after {
+  content: "UP";
+  margin-left: 3px;
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  line-height: 1;
+  color: var(--lime);
+}
+
+/* Points look like the "+15HP" pop-ups. */
+.points-total,
+.points-earned {
   text-align: center;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.5rem;
+}
+
+.pts {
+  display: inline-block;
+  font-family: var(--font-comic);
   font-weight: 400;
+  background: linear-gradient(180deg, #ffe14a 0%, #ffae1a 55%, #ff4d1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+
+.points-total .pts {
+  font-size: 2rem;
   letter-spacing: 0.04em;
 }
 
-.points-earned {
-  color: var(--accent-orange);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
+.points-earned .pts {
+  font-size: 1.4rem;
 }
 
 .text-center { text-align: center; }
@@ -338,12 +427,12 @@ td.pos {
 .driver-name {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  font-family: 'Chivo', sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--text-main);
+  gap: 0.5rem;
+  font-family: var(--font-comic);
+  font-size: 1.45rem;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 var(--ink);
 }
 
 .driver-meta {
@@ -351,23 +440,28 @@ td.pos {
 }
 
 .vehicle {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-family: var(--font-digits);
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
 }
 
-.time {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.85rem;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
+.time,
+.stat-col {
+  font-family: var(--font-digits);
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
+th.stat-col {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+}
+
 .date-cell {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-digits);
+  font-size: 1.15rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -383,38 +477,38 @@ td.pos {
 }
 
 .race-date {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--ink);
+  text-shadow: none;
 }
 
 .sub-header {
-  background-color: #0e0c08;
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(242, 230, 204, 0.035) 0 8px,
-    transparent 8px 16px
-  );
-  padding: 0.85rem 1.25rem;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.2rem;
+  background: #ffffff;
+  padding: 0.7rem 1.1rem;
+  font-family: var(--font-poster);
+  font-size: 1.6rem;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-main);
-  border-bottom: 2px solid var(--accent-red);
+  color: var(--poster-blue);
+  text-shadow: 2px 2px 0 var(--poster-red);
+  border-bottom: 4px solid var(--ink);
+  border-left: 14px solid var(--poster-red);
 }
 
 .section-title {
-  margin: 1rem 0 0 0;
-  padding-left: 0.65rem;
-  border-left: 4px solid var(--accent-red);
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.6rem;
+  margin: 1rem 0 0;
+  align-self: flex-start;
+  padding: 0.35rem 1.2rem 0.45rem;
+  background: var(--poster-red);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: skewX(-10deg);
+  font-family: var(--font-comic);
+  font-size: 2rem;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-main);
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 var(--ink);
 }
 
 .race-grid {
@@ -423,14 +517,30 @@ td.pos {
   gap: 1.5rem;
 }
 
+/* "DID NOT FINISH" sticker in place of a position. */
 .dnf td {
-  color: #6f6553;
-  font-style: italic;
+  color: #7d869c;
+}
+
+.dnf .driver-name {
+  color: #aab2c4;
+}
+
+.dnf-box {
+  display: inline-block;
+  padding: 0.2rem 0.3rem;
+  background: #8fb8f0;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .fastest-time {
-  color: var(--accent-gold) !important;
-  font-weight: 700 !important;
+  color: #d27bff !important;
+  text-shadow: 0 0 6px rgba(210, 123, 255, 0.6);
 }
 
 /* --- Portrait and other narrow screens --- */
@@ -438,52 +548,56 @@ td.pos {
 @media (max-width: 800px) {
   .app-container {
     padding: 0 0.75rem 0.75rem;
-    gap: 1rem;
+    gap: 1.1rem;
   }
 
   .app-container::before {
     margin: 0 -0.75rem;
-    height: 8px;
-    background-size: 12px 12px;
+    height: 10px;
+    background-size: 40px 100%;
   }
 
   .header {
-    padding: 1rem 1.25rem;
+    padding: 0.9rem 1rem;
   }
 
   .header h1 {
-    font-size: 1.65rem;
+    font-size: 1.8rem;
   }
 
   .tab {
-    padding: 0.5rem 0.9rem;
-    font-size: 1rem;
+    padding: 0.7rem 0.7rem;
+    font-size: 0.55rem;
+  }
+
+  table {
+    padding: 0 0.25rem 0.25rem;
   }
 
   th, td {
-    padding: 0.65rem 0.5rem;
+    padding: 0.5rem 0.45rem;
   }
 
   td.pos {
-    padding: 0.5rem 0.4rem;
+    padding: 0.4rem 0.3rem;
   }
 
   .pos {
-    width: 48px;
+    width: 50px;
   }
 
   .roundel {
-    width: 1.7rem;
+    min-width: 2rem;
     height: 1.7rem;
-    font-size: 1rem;
+    font-size: 1.35rem;
   }
 
-  .points-total {
-    font-size: 1.2rem;
+  .points-total .pts {
+    font-size: 1.6rem;
   }
 
   .driver-name {
-    font-size: 1rem;
+    font-size: 1.25rem;
   }
 
   /* Secondary stats move under the driver name instead of squeezing the table */
@@ -494,18 +608,13 @@ td.pos {
   .driver-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.5rem;
+    gap: 0 0.6rem;
     margin-top: 0.15rem;
-    font-size: 0.72rem;
-    font-weight: 400;
-    line-height: 1.4;
+    font-family: var(--font-digits);
+    font-size: 1.05rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
     color: var(--text-muted);
-  }
-
-  .driver-meta.race-meta {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.78rem;
-    font-weight: 500;
   }
 
   .race-grid {
@@ -513,15 +622,19 @@ td.pos {
   }
 
   .card {
-    box-shadow: 4px 4px 0 #0b0906;
+    box-shadow: 5px 5px 0 var(--ink);
   }
 
   .section-title {
-    font-size: 1.35rem;
+    font-size: 1.6rem;
   }
 
   .sub-header {
-    padding: 0.75rem 1rem;
-    font-size: 1.05rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 1.3rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge { animation: none; }
 }

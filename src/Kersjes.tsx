@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import "./Kersjes.css";
 import { isKersjes } from "./kersjesName";
 
@@ -45,24 +46,70 @@ export const DriverLabel = ({ name }: { name: string }) => {
   );
 };
 
-// Pseudo-random but stable layout for the gold rain.
-const RAIN = Array.from({ length: 60 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-  return {
-    left: `${r(1) * 100}%`,
-    delay: `${-r(2) * 6}s`,
-    duration: `${3 + r(3) * 4}s`,
-    size: `${6 + r(4) * 10}px`,
-    shape: i % 3,
-  };
-});
+// Pseudo-random but stable numbers, so effects do not jump on every re-render.
+const rand = (i: number, n: number) =>
+  (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
 
-/** Gold confetti over the whole screen. Shown while Kersjes leads the championship. */
-export const GoldRain = () => (
-  <div className="gold-rain" aria-hidden="true">
+const RAIN = Array.from({ length: 60 }, (_, i) => ({
+  left: `${rand(i, 1) * 100}%`,
+  delay: `${-rand(i, 2) * 6}s`,
+  duration: `${3 + rand(i, 3) * 4}s`,
+  size: `${6 + rand(i, 4) * 10}px`,
+  shape: i % 3,
+}));
+
+const FIREWORK_COLORS = ["#ffd93b", "#ff4a3d", "#2a8be6", "#7cff2e", "#ffffff", "#ff7ae6"];
+
+const BURSTS = Array.from({ length: 14 }, (_, i) => ({
+  left: `${8 + rand(i, 5) * 84}%`,
+  top: `${10 + rand(i, 6) * 50}%`,
+  delay: `${(i * 0.4 + rand(i, 7) * 0.4).toFixed(2)}s`,
+  color: FIREWORK_COLORS[i % FIREWORK_COLORS.length],
+  size: 90 + rand(i, 8) * 90,
+}));
+
+const SPARKS_PER_BURST = 20;
+
+const GLITTER = Array.from({ length: 90 }, (_, i) => ({
+  left: `${rand(i, 9) * 100}%`,
+  top: `${rand(i, 10) * 100}%`,
+  delay: `${-rand(i, 11) * 2}s`,
+  size: `${2 + Math.round(rand(i, 12) * 3)}px`,
+}));
+
+/**
+ * Full-screen party: gold rain, pixel fireworks and glitter.
+ * Only rendered while Kersjes leads the championship.
+ */
+export const KersjesCelebration = () => (
+  <div className="kersjes-party" aria-hidden="true">
+    {GLITTER.map((g, i) => (
+      <span
+        key={`g${i}`}
+        className="glitter"
+        style={{ left: g.left, top: g.top, width: g.size, height: g.size, animationDelay: g.delay }}
+      />
+    ))}
+
+    {BURSTS.map((b, i) => (
+      <div
+        key={`b${i}`}
+        className="firework"
+        style={{ left: b.left, top: b.top, "--fw-color": b.color, "--fw-delay": b.delay, "--fw-size": `${b.size}px` } as CSSProperties}
+      >
+        {Array.from({ length: SPARKS_PER_BURST }, (_, s) => (
+          <span
+            key={s}
+            className="spark"
+            style={{ "--fw-angle": `${(360 / SPARKS_PER_BURST) * s}deg` } as CSSProperties}
+          />
+        ))}
+      </div>
+    ))}
+
     {RAIN.map((p, i) => (
       <span
-        key={i}
+        key={`r${i}`}
         className={`gold-piece shape-${p.shape}`}
         style={{
           left: p.left,
