@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import "./App.css";
+import { useTheme } from "./themes/useTheme";
+import { ThemeToggle } from "./themes/ThemeToggle";
 import { DriverLabel, KersjesCelebration } from "./Kersjes";
 import { isKersjes, kersjesRowClass } from "./kersjesName";
 import { MusicToggle } from "./MusicToggle";
@@ -444,7 +445,7 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     <tr key={idx} className={`${slot.isDNF ? "dnf" : ""} ${kersjesRowClass(slot.driverName)}`}>
     <td className={`pos ${slot.position === 1 ? "p1" : slot.position === 2 ? "p2" : slot.position === 3 ? "p3" : ""}`}>
     {slot.isDNF ? (
-      <span className="dnf-box">DID NOT<br />FINISH</span>
+      <span className="dnf-box">DNF</span>
     ) : (
       <span className="roundel">{slot.position}</span>
     )}
@@ -533,6 +534,7 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
 // --- Main App Component ---
 
 export default function App() {
+  const [theme, setTheme] = useTheme();
   const [races, setRaces] = useState<RawRace[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("All");
@@ -654,10 +656,16 @@ export default function App() {
     <MusicToggle fanfare={isKersjes(championship[0]?.name)} />
     {error && <div className="error-banner">{error}</div>}
 
-    <header className="hero">
-    <div className="hero-title">GTR2 PARTY</div>
-    <div className="hero-sub">Scoreboard</div>
-    </header>
+    <div className="theme-row">
+    <ThemeToggle theme={theme} onChange={setTheme} />
+    </div>
+
+    {theme === "party" && (
+      <header className="hero">
+      <div className="hero-title">GTR2 PARTY</div>
+      <div className="hero-sub">Scoreboard</div>
+      </header>
+    )}
 
     {/* Header Navigation & Filters Bar */}
     <div className="top-bar">

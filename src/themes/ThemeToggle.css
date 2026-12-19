@@ -1,0 +1,52 @@
+/* Theme switch. Loaded in every theme, so it uses no theme variables. */
+
+.theme-toggle {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  background: #0a0a0f;
+  border: 2px solid #5a5f70;
+}
+
+.theme-option {
+  padding: 0.45rem 0.7rem;
+  background: transparent;
+  color: #c9ced8;
+  border: 0;
+  border-radius: 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.theme-option:hover {
+  color: #ffffff;
+}
+
+.theme-option.active {
+  background: #ffd93b;
+  color: #0a0a0f;
+}
+
+.theme-option:focus-visible {
+  outline: 3px dashed #ffd93b;
+  outline-offset: 2px;
+}
+
+/* In the classic theme the switch takes on that theme's quieter type. */
+[data-theme="classic"] .theme-toggle {
+  border-color: #3b3323;
+}
+
+[data-theme="classic"] .theme-option {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.theme-row {
+  display: flex;
+  justify-content: flex-end;
+}

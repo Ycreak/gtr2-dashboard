@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChiptunePlayer } from "./music";
+import "./MusicToggle.css";
 
 const STORAGE_KEY = "gtr2-music";
 
