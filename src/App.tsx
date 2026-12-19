@@ -335,7 +335,9 @@ const ChampionshipTable = ({
 
       return (
         <tr key={driver.name}>
-        <td className={`pos ${posClass}`}>{pos}</td>
+        <td className={`pos ${posClass}`}>
+        <span className="roundel">{pos}</span>
+        </td>
         <td>
         <div className="driver-name">
         {driver.name}
@@ -343,11 +345,17 @@ const ChampionshipTable = ({
         </div>
         <div className="driver-meta">
         <span>{driver.races} races</span>
-        <span className={isTopWins ? "fastest-time" : ""}>{driver.wins} wins</span>
-        <span className={isTopQuals ? "fastest-time" : ""}>{driver.bestQuals} poles</span>
-        <span className={isTopFastestLaps ? "fastest-time" : ""}>
-        {driver.fastestLaps} fastest laps
-        </span>
+        {driver.wins > 0 && (
+          <span className={isTopWins ? "fastest-time" : ""}>{driver.wins} wins</span>
+        )}
+        {driver.bestQuals > 0 && (
+          <span className={isTopQuals ? "fastest-time" : ""}>{driver.bestQuals} poles</span>
+        )}
+        {driver.fastestLaps > 0 && (
+          <span className={isTopFastestLaps ? "fastest-time" : ""}>
+          {driver.fastestLaps} fastest laps
+          </span>
+        )}
         </div>
         </td>
         <td className="text-center stat-col">{driver.races}</td>
@@ -377,9 +385,9 @@ interface RaceCardProps {
 
 const RaceCard = ({ race, index }: RaceCardProps) => (
   <div className="card">
-  <div className="sub-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
+  <div className="sub-header race-header">
   <span>Race {index + 1}: {race.trackName}</span>
-  {race.date && <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{race.date}</span>}
+  {race.date && <span className="race-date">{race.date}</span>}
   </div>
   <div className="table-wrap">
   <table>
@@ -395,7 +403,7 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
   <tbody>
   {race.results.map((slot, idx) => (
     <tr key={idx} className={slot.isDNF ? "dnf" : ""}>
-    <td className="pos">{slot.position}</td>
+    <td className="pos"><span className="roundel">{slot.position}</span></td>
     <td>
     <div className="driver-name">{slot.driverName}</div>
     <div className="vehicle">{slot.vehicle}</div>
@@ -408,10 +416,10 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
     </span>
     </div>
     </td>
-    <td className={`stat-col ${slot.isFastestQual ? "fastest-time" : ""}`}>
+    <td className={`stat-col time ${slot.isFastestQual ? "fastest-time" : ""}`}>
     {slot.qualtime || "-"}
     </td>
-    <td className={`stat-col ${slot.isFastestLap ? "fastest-time" : ""}`}>
+    <td className={`stat-col time ${slot.isFastestLap ? "fastest-time" : ""}`}>
     {slot.bestlap || "-"}
     </td>
     <td className="text-center points-earned">
@@ -433,7 +441,7 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
   <div className="race-grid">
   {trackLeaderboards.map((lb) => (
     <div key={lb.trackName} className="card">
-    <div className="sub-header">🏁 {lb.trackName}</div>
+    <div className="sub-header">{lb.trackName}</div>
     <div className="table-wrap">
     <table>
     <thead>
@@ -450,15 +458,17 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
       const posClass = pos === 1 ? "p1" : pos === 2 ? "p2" : pos === 3 ? "p3" : "";
       return (
         <tr key={record.driver}>
-        <td className={`pos ${posClass}`}>{pos}</td>
+        <td className={`pos ${posClass}`}>
+        <span className="roundel">{pos}</span>
+        </td>
         <td>
         <div className="driver-name">{record.driver}</div>
         <div className="vehicle">{record.vehicle}</div>
         </td>
-        <td className="text-center fastest-time" style={{ fontWeight: "bold" }}>
+        <td className="text-center time fastest-time">
         {record.bestlap}
         </td>
-        <td className="text-center" style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+        <td className="text-center date-cell">
         {record.date || "-"}
         </td>
         </tr>
@@ -596,60 +606,35 @@ export default function App() {
     {error && <div className="error-banner">{error}</div>}
 
     {/* Header Navigation & Filters Bar */}
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "10px" }}>
+    <div className="top-bar">
 
     {/* Navigation Tabs */}
-    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+    <div className="nav-tabs">
     <button
+    className={`tab ${activeTab === "championship" ? "active" : ""}`}
     onClick={() => setActiveTab("championship")}
-    style={{
-      padding: "0.6rem 1.2rem",
-      backgroundColor: activeTab === "championship" ? "var(--accent-color, #3b82f6)" : "var(--panel-bg, #1e222d)",
-          color: "#fff",
-          border: "none",
-          borderRadius: "5px",
-          fontWeight: "bold",
-          cursor: "pointer",
-    }}
     >
-    🏆 Championship & Races
+    Championship & Races
     </button>
     <button
+    className={`tab ${activeTab === "records" ? "active" : ""}`}
     onClick={() => setActiveTab("records")}
-    style={{
-      padding: "0.6rem 1.2rem",
-      backgroundColor: activeTab === "records" ? "var(--accent-color, #3b82f6)" : "var(--panel-bg, #1e222d)",
-          color: "#fff",
-          border: "none",
-          borderRadius: "5px",
-          fontWeight: "bold",
-          cursor: "pointer",
-    }}
     >
-    ⏱️ Track Records
+    Track Records
     </button>
     </div>
 
     {/* Date Filter Dropdown (Only visible on Championship Tab) */}
     {activeTab === "championship" && (
-      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-      <label htmlFor="date-filter" style={{ fontWeight: "bold", textTransform: "uppercase", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+      <div className="filter-bar">
+      <label htmlFor="date-filter" className="date-label">
       Filter by Date:
       </label>
       <select
       id="date-filter"
+      className="date-select"
       value={selectedDate}
       onChange={(e) => setSelectedDate(e.target.value)}
-      style={{
-        padding: "0.5rem",
-        backgroundColor: "var(--panel-bg)",
-                                      color: "var(--text-main)",
-                                      border: "1px solid #282c37",
-                                      borderRadius: "5px",
-                                      fontFamily: "inherit",
-                                      fontWeight: "bold",
-                                      cursor: "pointer"
-      }}
       >
       <option value="All">All Dates / Overall</option>
       {availableDates.map((date) => (
