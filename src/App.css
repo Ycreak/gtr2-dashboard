@@ -77,11 +77,12 @@ body::after {
   gap: 2rem;
 }
 
-/* Red/white kerb along the top of the page. */
-.app-container::before {
+/* Red/white kerb along the top of the page (on body, so it spans the full width). */
+body::before {
   content: "";
+  display: block;
   height: 14px;
-  margin: 0 -2rem;
+  margin-bottom: 2rem;
   background: repeating-linear-gradient(
     90deg,
     var(--poster-red) 0 28px,
@@ -483,6 +484,13 @@ th.stat-col {
   text-shadow: none;
 }
 
+.track-flag {
+  margin-left: 0.35rem;
+  font-size: 0.9em;
+  vertical-align: 0.05em;
+  text-shadow: none;
+}
+
 .sub-header {
   background: #ffffff;
   padding: 0.7rem 1.1rem;
@@ -551,10 +559,9 @@ th.stat-col {
     gap: 1.1rem;
   }
 
-  .app-container::before {
-    margin: 0 -0.75rem;
+  body::before {
     height: 10px;
-    background-size: 40px 100%;
+    margin-bottom: 1rem;
   }
 
   .header {
