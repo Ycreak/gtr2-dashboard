@@ -1,0 +1,296 @@
+/* Everything here either targets an .xmas-* element or sits under html.christmas,
+   so the dashboard looks exactly as before while the theme is off. */
+
+.christmas {
+  --accent-red: #c8322b;
+  --holly: #3c9a58;
+  --snow: #f5f9fc;
+}
+
+.christmas body {
+  background-image: radial-gradient(
+    circle at 50% -10%,
+    rgba(60, 154, 88, 0.2),
+    transparent 50%
+  );
+}
+
+/* Leave room for the lights below the checkered strip */
+.christmas body::before {
+  margin-bottom: 3.4rem;
+}
+
+/* ...and for the snow along the bottom of the window */
+.christmas .app-container {
+  padding-bottom: 5.5rem;
+}
+
+/* --- Lights --- */
+
+.xmas-lights,
+.xmas-lights::before,
+.xmas-lights::after {
+  background: url("./lights.svg") 50% 0 repeat-x;
+}
+
+.xmas-lights {
+  position: absolute;
+  top: 17px;
+  left: 0;
+  right: 0;
+  height: 46px;
+  pointer-events: none;
+}
+
+.xmas-lights::before,
+.xmas-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+.xmas-lights::before {
+  background-image: url("./lights-glow-a.svg");
+}
+
+.xmas-lights::after {
+  background-image: url("./lights-glow-b.svg");
+  animation-delay: -1.2s;
+}
+
+@keyframes xmas-twinkle {
+  0%, 35% { opacity: 1; }
+  55%, 80% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+
+/* --- Cards --- */
+
+/* The snow rests on top of the card, so it may no longer be clipped. Wide tables
+   still scroll inside their own .table-wrap. */
+.christmas .card {
+  position: relative;
+  overflow: visible;
+}
+
+.christmas .card::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -14px;
+  left: -5px;
+  right: -5px;
+  height: 27px;
+  border-radius: 10px 10px 6px 6px;
+  background: url("./snowcap.svg") 0 0 repeat-x;
+  pointer-events: none;
+}
+
+.christmas .card:nth-child(even)::before { background-position-x: 130px; }
+.christmas .card:nth-child(3n)::before { background-position-x: 215px; }
+
+.christmas .race-grid {
+  row-gap: 2.1rem;
+}
+
+/* The track records title sits right on top of its cards */
+.christmas .app-container > div > .section-title {
+  margin-bottom: 1.75rem;
+}
+
+/* Candy cane */
+.christmas .header::after {
+  height: 6px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--accent-red) 0 10px,
+    var(--snow) 10px 20px
+  );
+}
+
+.christmas .sub-header {
+  border-bottom-color: var(--holly);
+}
+
+.christmas .section-title {
+  border-left-color: var(--holly);
+}
+
+/* First place gets the hat */
+.christmas .p1 .roundel {
+  position: relative;
+}
+
+.christmas .p1 .roundel::before {
+  content: "";
+  position: absolute;
+  top: -0.95rem;
+  left: -0.75rem;
+  width: 1.8rem;
+  height: 1.35rem;
+  background: url("./santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-28deg);
+}
+
+/* --- Snow and road --- */
+
+.xmas-snow {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.xmas-road {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xmas-road::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: url("./ground.svg") 0 0 repeat-x;
+}
+
+.xmas-car {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 220px;
+  transform: translateX(-240px);
+  animation: xmas-drive 40s linear 2s infinite;
+}
+
+.xmas-car-number {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  fill: #17130b;
+}
+
+.xmas-wheel {
+  animation: xmas-spin 0.7s linear infinite;
+}
+
+.xmas-spray {
+  animation: xmas-spray 0.6s ease-out infinite;
+}
+
+.xmas-spray:nth-child(2) { animation-delay: -0.2s; }
+.xmas-spray:nth-child(3) { animation-delay: -0.4s; }
+
+/* Drives past in about 11 seconds, then stays away for the rest of the loop */
+@keyframes xmas-drive {
+  0% { transform: translateX(-240px); }
+  28%, 100% { transform: translateX(100vw); }
+}
+
+@keyframes xmas-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes xmas-spray {
+  from { transform: translate(0, 0); opacity: 0.9; }
+  to { transform: translate(-28px, -14px); opacity: 0; }
+}
+
+/* --- Controls --- */
+
+.xmas-controls {
+  position: fixed;
+  z-index: 60;
+  right: 1rem;
+  bottom: 1.6rem;
+  display: flex;
+  gap: 8px;
+}
+
+.xmas-controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--panel-bg);
+  color: var(--text-main);
+  border: 2px solid var(--line);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.xmas-controls svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.xmas-controls button:hover {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+}
+
+.xmas-controls button.active {
+  background-color: var(--holly);
+  border-color: var(--holly);
+  color: #0e0c08;
+}
+
+.xmas-controls button:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .christmas body::before {
+    margin-bottom: 3rem;
+  }
+
+  .xmas-lights {
+    top: 13px;
+  }
+
+  .xmas-car {
+    width: 170px;
+  }
+
+  /* Icons only, so the buttons cover as little of the tables as possible. The
+     label stays available to screen readers. */
+  .xmas-controls button {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .xmas-controls span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights::before,
+  .xmas-lights::after,
+  .xmas-car,
+  .xmas-wheel,
+  .xmas-spray {
+    animation: none;
+  }
+}
