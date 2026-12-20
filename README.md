@@ -23,6 +23,13 @@ npm install
 npm run dev
 ```
 
+## Christmas theme
+
+From 1 December up to and including 6 January the dashboard gets snow, lights and
+a music button. Visitors can switch it off with the button in the bottom right
+corner. Outside those dates nothing is shown. Everything lives in
+`src/christmas`; the dates are in `season.ts`.
+
 ## Recording race results locally
 
 Run the watcher in its own terminal:
