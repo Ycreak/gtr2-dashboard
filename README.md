@@ -71,14 +71,14 @@ Dux runs a web server at `/var/www/gtr2`. Build locally, then sync the built out
 
 ```bash
 npm run build
-rsync -avz --delete --exclude 'race_results.tsv' dist/ nolden.biz:/var/www/gtr2/
+rsync -avz --delete --exclude 'race_results.tsv' dist/ <server>:/var/www/gtr2/
 ```
 
 Then run the python script and push the results to Dux.
 
 ```bash
 python3 -u keep_track_of_race_results.py -o public/race_results.tsv \
-  --push-to nolden.biz:/var/www/gtr2/race_results.tsv
+  --push-to <server>:/var/www/gtr2/race_results.tsv
 ```
 
 Nota bene! This will replace the results file every time on the server. The dedicated server holds the main file with all the races! Keep this server the same for the season.
