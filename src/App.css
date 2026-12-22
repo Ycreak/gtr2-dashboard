@@ -80,7 +80,9 @@ body::before {
 }
 
 .tab {
+  display: inline-block;
   padding: 0.55rem 1.1rem;
+  text-decoration: none;
   background-color: transparent;
   color: var(--text-main);
   border: 2px solid var(--line);

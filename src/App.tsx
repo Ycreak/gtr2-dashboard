@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { NavLink, Navigate, Route, Routes, useMatch, useSearchParams } from "react-router-dom";
 import "./App.css";
 
 // ==========================================
@@ -269,6 +270,7 @@ const TRACK_FLAGS: Array<{ match: string; flag: string; country: string }> = [
   { match: "lagunaseca", flag: "🇺🇸", country: "United States" },
   { match: "monza", flag: "🇮🇹", country: "Italy" },
   { match: "oesterreich", flag: "🇦🇹", country: "Austria" },
+  { match: "oschersleben", flag: "🇩🇪", country: "Germany" },
   { match: "spa", flag: "🇧🇪", country: "Belgium" },
   { match: "zandvoort", flag: "🇳🇱", country: "Netherlands" },
 ];
@@ -526,8 +528,8 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
 export default function App() {
   const [races, setRaces] = useState<RawRace[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string>("All");
-  const [activeTab, setActiveTab] = useState<"championship" | "records">("championship");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isChampionship = useMatch("/") !== null;
 
   useEffect(() => {
     const fetchRaces = async () => {
@@ -552,6 +554,24 @@ export default function App() {
     const dates = Array.from(new Set(races.map((r) => r.date).filter(Boolean) as string[]));
     return dates.sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
   }, [races]);
+
+  // The URL is the single source of truth for the date filter.
+  const dateParam = searchParams.get("date");
+  const selectedDate =
+    dateParam && availableDates.includes(dateParam) ? dateParam : "All";
+
+  // Once results have loaded, drop an unknown date param so the URL matches the view.
+  useEffect(() => {
+    if (races.length > 0 && dateParam && !availableDates.includes(dateParam)) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [races.length, dateParam, availableDates, setSearchParams]);
+
+  // Carry the date filter across tab switches so it survives navigation.
+  const dateQuery =
+    selectedDate === "All" ? "" : `?date=${encodeURIComponent(selectedDate)}`;
+  const championshipPath = `/${dateQuery}`;
+  const recordsPath = `/track_records${dateQuery}`;
 
   // Filter races based on selected date
   const filteredRaces = useMemo(() => {
@@ -648,22 +668,23 @@ export default function App() {
 
     {/* Navigation Tabs */}
     <div className="nav-tabs">
-    <button
-    className={`tab ${activeTab === "championship" ? "active" : ""}`}
-    onClick={() => setActiveTab("championship")}
+    <NavLink
+    to={championshipPath}
+    end
+    className={({ isActive }) => `tab ${isActive ? "active" : ""}`}
     >
     Championship & Races
-    </button>
-    <button
-    className={`tab ${activeTab === "records" ? "active" : ""}`}
-    onClick={() => setActiveTab("records")}
+    </NavLink>
+    <NavLink
+    to={recordsPath}
+    className={({ isActive }) => `tab ${isActive ? "active" : ""}`}
     >
     Track Records
-    </button>
+    </NavLink>
     </div>
 
-    {/* Date Filter Dropdown (Only visible on Championship Tab) */}
-    {activeTab === "championship" && (
+    {/* Date Filter Dropdown (Only visible on Championship route) */}
+    {isChampionship && (
       <div className="filter-bar">
       <label htmlFor="date-filter" className="date-label">
       Filter by Date:
@@ -672,7 +693,10 @@ export default function App() {
       id="date-filter"
       className="date-select"
       value={selectedDate}
-      onChange={(e) => setSelectedDate(e.target.value)}
+      onChange={(e) => {
+        const value = e.target.value;
+        setSearchParams(value === "All" ? {} : { date: value });
+      }}
       >
       <option value="All">All Dates / Overall</option>
       {availableDates.map((date) => (
@@ -685,8 +709,11 @@ export default function App() {
     )}
     </div>
 
-    {/* Main Tab Content */}
-    {activeTab === "championship" ? (
+    {/* Main Route Content */}
+    <Routes>
+    <Route
+    path="/"
+    element={
       <>
       <ChampionshipTable
       championship={championship}
@@ -705,9 +732,14 @@ export default function App() {
       ))}
       </div>
       </>
-    ) : (
-      <TrackRecordsView trackLeaderboards={trackLeaderboards} />
-    )}
+    }
+    />
+    <Route
+    path="/track_records"
+    element={<TrackRecordsView trackLeaderboards={trackLeaderboards} />}
+    />
+    <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
     </div>
   );
 }
