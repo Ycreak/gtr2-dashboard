@@ -94,8 +94,8 @@
   row-gap: 2.1rem;
 }
 
-/* The track records title sits right on top of its cards */
-.christmas .app-container > div > .section-title {
+/* The track records header sits right on top of its cards */
+.christmas .app-container > div > .section-header {
   margin-bottom: 1.75rem;
 }
 

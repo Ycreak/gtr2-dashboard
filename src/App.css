@@ -427,6 +427,68 @@ td.pos {
   color: var(--text-main);
 }
 
+.section-header {
+  margin: 1rem 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.section-header .section-title {
+  margin: 0;
+}
+
+.view-toggle {
+  display: flex;
+  background-color: var(--panel-bg);
+  border: 2px solid var(--line);
+}
+
+.toggle-button {
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.toggle-button + .toggle-button {
+  border-left: 2px solid var(--line);
+}
+
+.toggle-button:hover:not(.active) {
+  color: var(--accent-gold);
+}
+
+.toggle-button.active {
+  background-color: var(--accent-red);
+  color: var(--text-main);
+}
+
+.toggle-button:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.record-summary {
+  margin-bottom: 1.5rem;
+}
+
+.record-count {
+  color: var(--accent-gold);
+  text-align: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+}
+
 .race-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
@@ -528,6 +590,20 @@ td.pos {
 
   .section-title {
     font-size: 1.35rem;
+  }
+
+  .section-header {
+    align-items: flex-start;
+  }
+
+  .view-toggle {
+    width: 100%;
+  }
+
+  .toggle-button {
+    flex: 1;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.9rem;
   }
 
   .sub-header {

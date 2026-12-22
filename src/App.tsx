@@ -473,44 +473,90 @@ const RaceCard = ({ race, index }: RaceCardProps) => (
 
 // --- Track Records View Component ---
 
-const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeaderboard[] }) => (
-  <div>
-  <h2 className="section-title">All-Time Track Records (Top 5 Laps)</h2>
-  <div className="race-grid">
-  {trackLeaderboards.map((lb) => (
-    <div key={lb.trackName} className="card">
+type TrackRecordsViewMode = "drivers" | "laps";
+
+interface TrackRecordsViewProps {
+  trackLeaderboards: TrackLeaderboard[];
+  lapLeaderboards: TrackLeaderboard[];
+  view: TrackRecordsViewMode;
+  onViewChange: (view: TrackRecordsViewMode) => void;
+}
+
+const TrackRecordsView = ({
+  trackLeaderboards,
+  lapLeaderboards,
+  view,
+  onViewChange,
+}: TrackRecordsViewProps) => {
+  const leaderboards =
+    view === "laps" ? lapLeaderboards : trackLeaderboards;
+
+  // Count how many places in the current top-5 tables each driver holds. In
+  // "laps" mode one driver can take several places on the same track.
+  const recordHolders = useMemo(() => {
+    const counts = new Map<string, number>();
+    leaderboards.forEach(({ topLaps }) => {
+      topLaps.forEach(({ driver }) => {
+        counts.set(driver, (counts.get(driver) ?? 0) + 1);
+      });
+    });
+
+    return [...counts.entries()]
+      .map(([driver, records]) => ({ driver, records }))
+      .sort((a, b) => b.records - a.records || a.driver.localeCompare(b.driver));
+  }, [leaderboards]);
+
+  return (
+    <div>
+    <div className="section-header">
+    <h2 className="section-title">All-Time Track Records</h2>
+    <div className="view-toggle" role="group" aria-label="Track record view">
+    <button
+    type="button"
+    className={`toggle-button ${view === "drivers" ? "active" : ""}`}
+    onClick={() => onViewChange("drivers")}
+    aria-pressed={view === "drivers"}
+    title="One best lap per driver"
+    >
+    Top 5 Drivers
+    </button>
+    <button
+    type="button"
+    className={`toggle-button ${view === "laps" ? "active" : ""}`}
+    onClick={() => onViewChange("laps")}
+    aria-pressed={view === "laps"}
+    title="The five fastest laps, even from the same driver"
+    >
+    Top 5 Laps
+    </button>
+    </div>
+    </div>
+    <div className="card record-summary">
     <div className="sub-header">
-    {lb.trackName}<TrackFlag trackName={lb.trackName} />
+    Record Holders · {view === "laps" ? "Top 5 Laps" : "Top 5 Drivers"}
     </div>
     <div className="table-wrap">
     <table>
     <thead>
     <tr>
     <th className="pos">#</th>
-    <th>Driver & Car</th>
-    <th className="text-center">Lap Time</th>
-    <th className="text-center">Date</th>
+    <th>Driver</th>
+    <th className="text-center">Records</th>
     </tr>
     </thead>
     <tbody>
-    {lb.topLaps.map((record, idx) => {
+    {recordHolders.map((holder, idx) => {
       const pos = idx + 1;
       const posClass = pos === 1 ? "p1" : pos === 2 ? "p2" : pos === 3 ? "p3" : "";
       return (
-        <tr key={record.driver}>
+        <tr key={holder.driver}>
         <td className={`pos ${posClass}`}>
         <span className="roundel">{pos}</span>
         </td>
         <td>
-        <div className="driver-name">{record.driver}</div>
-        <div className="vehicle">{record.vehicle}</div>
+        <div className="driver-name">{holder.driver}</div>
         </td>
-        <td className="text-center time fastest-time">
-        {record.bestlap}
-        </td>
-        <td className="text-center date-cell">
-        {record.date || "-"}
-        </td>
+        <td className="text-center record-count">{holder.records}</td>
         </tr>
       );
     })}
@@ -518,10 +564,53 @@ const TrackRecordsView = ({ trackLeaderboards }: { trackLeaderboards: TrackLeade
     </table>
     </div>
     </div>
-  ))}
-  </div>
-  </div>
-);
+    <div className="race-grid">
+    {leaderboards.map((lb) => (
+      <div key={lb.trackName} className="card">
+      <div className="sub-header">
+      {lb.trackName}<TrackFlag trackName={lb.trackName} />
+      </div>
+      <div className="table-wrap">
+      <table>
+      <thead>
+      <tr>
+      <th className="pos">#</th>
+      <th>Driver & Car</th>
+      <th className="text-center">Lap Time</th>
+      <th className="text-center">Date</th>
+      </tr>
+      </thead>
+      <tbody>
+      {lb.topLaps.map((record, idx) => {
+        const pos = idx + 1;
+        const posClass = pos === 1 ? "p1" : pos === 2 ? "p2" : pos === 3 ? "p3" : "";
+        return (
+          <tr key={`${record.driver}-${record.bestlap}-${idx}`}>
+          <td className={`pos ${posClass}`}>
+          <span className="roundel">{pos}</span>
+          </td>
+          <td>
+          <div className="driver-name">{record.driver}</div>
+          <div className="vehicle">{record.vehicle}</div>
+          </td>
+          <td className="text-center time fastest-time">
+          {record.bestlap}
+          </td>
+          <td className="text-center date-cell">
+          {record.date || "-"}
+          </td>
+          </tr>
+        );
+      })}
+      </tbody>
+      </table>
+      </div>
+      </div>
+    ))}
+    </div>
+    </div>
+  );
+};
 
 // --- Main App Component ---
 
@@ -560,18 +649,36 @@ export default function App() {
   const selectedDate =
     dateParam && availableDates.includes(dateParam) ? dateParam : "All";
 
+  // The Track Records toggle lives in the URL too; drivers is the default.
+  const recordView: TrackRecordsViewMode =
+    searchParams.get("view") === "laps" ? "laps" : "drivers";
+
+  const setRecordView = (view: TrackRecordsViewMode) => {
+    const next = new URLSearchParams(searchParams);
+    if (view === "laps") {
+      next.set("view", "laps");
+    } else {
+      next.delete("view");
+    }
+    setSearchParams(next);
+  };
+
   // Once results have loaded, drop an unknown date param so the URL matches the view.
   useEffect(() => {
     if (races.length > 0 && dateParam && !availableDates.includes(dateParam)) {
-      setSearchParams({}, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      next.delete("date");
+      setSearchParams(next, { replace: true });
     }
-  }, [races.length, dateParam, availableDates, setSearchParams]);
+  }, [races.length, dateParam, availableDates, searchParams, setSearchParams]);
 
-  // Carry the date filter across tab switches so it survives navigation.
-  const dateQuery =
-    selectedDate === "All" ? "" : `?date=${encodeURIComponent(selectedDate)}`;
-  const championshipPath = `/${dateQuery}`;
-  const recordsPath = `/track_records${dateQuery}`;
+  // Carry the filters across tab switches so they survive navigation.
+  const routeQuery = new URLSearchParams();
+  if (selectedDate !== "All") routeQuery.set("date", selectedDate);
+  if (recordView === "laps") routeQuery.set("view", "laps");
+  const queryString = routeQuery.toString();
+  const championshipPath = `/${queryString ? `?${queryString}` : ""}`;
+  const recordsPath = `/track_records${queryString ? `?${queryString}` : ""}`;
 
   // Filter races based on selected date
   const filteredRaces = useMemo(() => {
@@ -624,39 +731,57 @@ export default function App() {
     };
   }, [filteredRaces]);
 
-  // Calculate All-Time Track Leaderboards (Top 5 Fastest Laps per Driver per Track)
-  const trackLeaderboards = useMemo(() => {
-    const trackMap: Record<string, Record<string, TrackLapRecord>> = {};
+  // All-Time Track Leaderboards: one best lap per driver, and every lap.
+  const { trackLeaderboards, lapLeaderboards } = useMemo(() => {
+    // Collect every recorded fastest lap per track. A driver appears once per
+    // race, so the same driver can fill several rows in the all-laps view.
+    const trackMap: Record<string, TrackLapRecord[]> = {};
 
     races.forEach((race) => {
       const trackName = race.track || "Unknown Track";
-      if (!trackMap[trackName]) trackMap[trackName] = {};
+      if (!trackMap[trackName]) trackMap[trackName] = [];
 
       race.standings.forEach((slot) => {
         if (!slot.driver || !slot.bestlap) return;
         const lapMs = raceTimeToMs(slot.bestlap);
         if (lapMs === Infinity) return;
 
-        const currentRecord = trackMap[trackName][slot.driver];
-        if (!currentRecord || lapMs < currentRecord.lapMs) {
-          trackMap[trackName][slot.driver] = {
-            driver: slot.driver,
-            vehicle: slot.vehicle || "Unknown",
-            bestlap: slot.bestlap,
-            lapMs,
-            date: race.date,
-          };
-        }
+        trackMap[trackName].push({
+          driver: slot.driver,
+          vehicle: slot.vehicle || "Unknown",
+          bestlap: slot.bestlap,
+          lapMs,
+          date: race.date,
+        });
       });
     });
 
-    return Object.entries(trackMap).map(([trackName, driversObj]) => {
-      const topLaps = Object.values(driversObj)
-      .sort((a, b) => a.lapMs - b.lapMs)
-      .slice(0, 5); // Take top 5 fastest lap times
+    const bestPerDriver = (laps: TrackLapRecord[]): TrackLapRecord[] => {
+      const bestByDriver: Record<string, TrackLapRecord> = {};
+      laps.forEach((lap) => {
+        const current = bestByDriver[lap.driver];
+        if (!current || lap.lapMs < current.lapMs) {
+          bestByDriver[lap.driver] = lap;
+        }
+      });
+      return Object.values(bestByDriver).sort((a, b) => a.lapMs - b.lapMs);
+    };
 
-      return { trackName, topLaps };
-    });
+    const allLaps = (laps: TrackLapRecord[]): TrackLapRecord[] =>
+      [...laps].sort((a, b) => a.lapMs - b.lapMs);
+
+    const toLeaderboards = (
+      pick: (laps: TrackLapRecord[]) => TrackLapRecord[]
+    ): TrackLeaderboard[] =>
+      Object.entries(trackMap).map(([trackName, laps]) => ({
+        trackName,
+        topLaps: pick(laps).slice(0, 5),
+      }));
+
+    return {
+      trackLeaderboards: toLeaderboards(bestPerDriver),
+      lapLeaderboards: toLeaderboards(allLaps),
+    };
   }, [races]);
 
   return (
@@ -695,7 +820,13 @@ export default function App() {
       value={selectedDate}
       onChange={(e) => {
         const value = e.target.value;
-        setSearchParams(value === "All" ? {} : { date: value });
+        const next = new URLSearchParams(searchParams);
+        if (value === "All") {
+          next.delete("date");
+        } else {
+          next.set("date", value);
+        }
+        setSearchParams(next);
       }}
       >
       <option value="All">All Dates / Overall</option>
@@ -736,7 +867,14 @@ export default function App() {
     />
     <Route
     path="/track_records"
-    element={<TrackRecordsView trackLeaderboards={trackLeaderboards} />}
+    element={
+      <TrackRecordsView
+      trackLeaderboards={trackLeaderboards}
+      lapLeaderboards={lapLeaderboards}
+      view={recordView}
+      onViewChange={setRecordView}
+      />
+    }
     />
     <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
